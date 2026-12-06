@@ -1,6 +1,11 @@
 # AI Scam Shield (Sentriq-AI)
 
+[![CI](https://github.com/AdityaP116/Sentriq-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/AdityaP116/Sentriq-AI/actions/workflows/ci.yml)
+
 **AI Scam Shield** is a full-stack digital scam detection and explanation platform built for Indian and multilingual fraud patterns (English, Hindi, and Marathi). It combines deterministic rule-based lexicons, SSRF-guarded URL and domain analysis, and Gemini-powered explainable reasoning with verbatim red-flag span validation to score suspicious SMS, WhatsApp messages, and links.
+
+- **Live Frontend (Netlify)**: https://sentriqai.netlify.app/
+- **Live Backend (Render)**: https://sentriq-ai-i6lu.onrender.com/api/v1/health
 
 ---
 
@@ -33,6 +38,7 @@
 ```text
 Sentriq-AI/
 ├── .github/workflows/ci.yml      # GitHub Actions CI (Frontend + Backend checks)
+├── netlify.toml                  # Netlify monorepo build & Next.js runtime config
 ├── render.yaml                   # Render Web Service blueprint for FastAPI backend
 ├── openapi.json                  # Canonical OpenAPI schema for frontend type generation
 ├── backend/
@@ -55,8 +61,8 @@ Sentriq-AI/
     ├── public/images/            # Branded WebP diagram asset
     ├── src/
     │   ├── app/                  # App Router pages (/, /scanner, /safety-center, /privacy,
-    │   │                         # /contact, /api/contact, robots.ts, sitemap.ts, not-found.tsx,
-    │   │                         # opengraph-image.tsx)
+    │   │                         # /contact, /api/contact, icon.tsx, robots.ts, sitemap.ts,
+    │   │                         # not-found.tsx, opengraph-image.tsx)
     │   ├── components/           # AnalyzeInput, ResultView, RiskMeter, HighlightedText,
     │   │                         # UrlCard, ActionCards, DemoPlayer, SampleList, AppShell, UI
     │   ├── lib/                  # Typed API client, seo helpers, i18n, spans, taxonomy,
@@ -166,18 +172,18 @@ npx playwright test --workers=1
 
 ## Production Deployment Architecture
 
-- **Frontend (Vercel)**:
-  - Root Directory: `frontend`
-  - Node.js: `22.x`
-  - Install: `npm ci` | Build: `npm run build`
+- **Frontend (Netlify)**:
+  - Config: [netlify.toml](netlify.toml) (`base = "frontend"`, `command = "npm run build"`, `publish = ".next"`, `@netlify/plugin-nextjs`, Node.js `22`)
+  - Live URL: `https://sentriqai.netlify.app`
   - Security Headers: Nonce-based CSP (`middleware.ts`), `Strict-Transport-Security`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`.
 - **Backend (Render)**:
-  - Blueprint: [render.yaml](file:///c:/Users/Admin/Desktop/sentir/Sentriq-AI/render.yaml) (`rootDir: backend`, `PYTHON_VERSION=3.13.5`)
+  - Blueprint: [render.yaml](render.yaml) (`rootDir: backend`, `PYTHON_VERSION=3.13.5`, `ALLOWED_ORIGINS=["https://sentriqai.netlify.app"]`)
+  - Live URL: `https://sentriq-ai-i6lu.onrender.com`
   - Build: `pip install -r requirements.lock`
   - Start: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
   - Health Check: `/api/v1/health`
 - **CI/CD**:
-  - [.github/workflows/ci.yml](file:///c:/Users/Admin/Desktop/sentir/Sentriq-AI/.github/workflows/ci.yml) runs TypeScript, ESLint, Vitest, Next.js build, Ruff, and Pytest on pushes and PRs to `main`.
+  - [.github/workflows/ci.yml](.github/workflows/ci.yml) runs TypeScript, ESLint, Vitest, Next.js build, Ruff, and Pytest on pushes and PRs to `main`.
 
 ---
 
