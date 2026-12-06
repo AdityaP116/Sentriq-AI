@@ -3,34 +3,36 @@
 @tailwind utilities;
 
 :root {
-  --color-bg: #0b1120;
-  --color-surface: #111b33;
-  --color-surface-muted: #172542;
-  --color-border: #253659;
-  --color-fg: #f1f5f9;
-  --color-fg-muted: #94a3b8;
-  --color-accent: #22d3ee;
-  --color-accent-secondary: #3b82f6;
-  --color-accent-fg: #06101f;
-  --color-safe: #4ade80;
-  --color-safe-bg: #062e1e;
-  --color-warn: #fbbf24;
-  --color-warn-bg: #3b2406;
-  --color-danger: #f87171;
-  --color-danger-bg: #3d1118;
-  --color-neutral: #cbd5e1;
-  --color-neutral-bg: #1e293b;
+  --color-primary: #041562;
+  --color-secondary: #11468F;
+  --color-danger: #DA1212;
+  --color-background: #EEEEEE;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F5F6F8;
+  --color-text: #151A27;
+  --color-text-muted: #475569;
+  --color-border: #D5D9E2;
+
+  /* Semantic aliases */
+  --color-bg: var(--color-background);
+  --color-fg: var(--color-text);
+  --color-fg-muted: var(--color-text-muted);
+  --color-accent: var(--color-secondary);
+  --color-accent-fg: #FFFFFF;
+
+  /* Risk & neutral states (WCAG AA compliant) */
+  --color-safe: #166534;
+  --color-safe-bg: #DCFCE7;
+  --color-warn: #92400E;
+  --color-warn-bg: #FEF3C7;
+  --color-danger-bg: #FFF5F5;
+  --color-neutral: #334155;
+  --color-neutral-bg: #E2E8F0;
 }
 
 html,
 body {
-  background-color: var(--color-bg);
-  color: var(--color-fg);
+  background-color: var(--color-background);
+  color: var(--color-text);
   font-family: var(--font-inter), var(--font-devanagari), system-ui, sans-serif;
-}
-
-.cyber-grid {
-  background-image:
-    radial-gradient(circle at 20% 0%, rgba(34, 211, 238, 0.12), transparent 40%),
-    radial-gradient(circle at 80% 10%, rgba(59, 130, 246, 0.12), transparent 35%);
 }

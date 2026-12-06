@@ -11,7 +11,7 @@ export interface BannerProps {
 
 const VARIANT_STYLES: Record<BannerVariant, { box: string; icon: string; label: string }> = {
   info: {
-    box: "border-accent/40 bg-surface-muted text-fg",
+    box: "border-secondary/40 bg-surface text-secondary",
     icon: "ℹ",
     label: "Information",
   },

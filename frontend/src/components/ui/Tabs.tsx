@@ -66,10 +66,10 @@ export function Tabs<T extends string = string>({
               tabIndex={isSelected ? 0 : -1}
               onClick={() => onChange(item.id)}
               onKeyDown={(e) => handleKeyDown(idx, e)}
-              className={`min-h-[44px] rounded-lg px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
+              className={`min-h-[44px] rounded-md px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 ${
                 isSelected
-                  ? "bg-accent text-accent-fg"
-                  : "bg-transparent text-fg-muted hover:bg-surface-muted hover:text-fg"
+                  ? "bg-primary text-white"
+                  : "bg-transparent text-fg-muted hover:bg-surface-muted hover:text-primary"
               }`}
             >
               {item.label}

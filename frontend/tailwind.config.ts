@@ -2,7 +2,6 @@ import type { Config } from "tailwindcss";
 
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
-  darkMode: "media",
   theme: {
     screens: {
       sm: "360px",
@@ -14,6 +13,8 @@ const config: Config = {
         sans: ["var(--font-inter)", "var(--font-devanagari)", "system-ui", "sans-serif"],
       },
       colors: {
+        primary: "var(--color-primary)",
+        secondary: "var(--color-secondary)",
         bg: "var(--color-bg)",
         surface: "var(--color-surface)",
         "surface-muted": "var(--color-surface-muted)",

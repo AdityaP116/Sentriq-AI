@@ -28,21 +28,21 @@ export function AppShell({ language, onLanguageChange, children }: AppShellProps
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="cyber-grid flex min-h-screen flex-col bg-bg text-fg">
-      <header className="sticky top-0 z-30 border-b border-border/80 bg-surface/85 backdrop-blur-md">
+    <div className="flex min-h-screen flex-col bg-bg text-fg">
+      <header className="sticky top-0 z-30 border-b border-secondary bg-primary text-white">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <Link
             href="/"
-            className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-400 to-blue-600 text-slate-950 shadow-sm shadow-cyan-500/20">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-secondary text-white">
               <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="leading-tight">
-              <span className="block text-base font-bold tracking-tight text-fg sm:text-lg">
+              <span className="block text-base font-bold tracking-tight text-white sm:text-lg">
                 {UI_STRINGS.brandName}
               </span>
-              <span className="hidden text-[11px] font-medium text-accent sm:block">
+              <span className="hidden text-[11px] font-medium text-slate-200 sm:block">
                 {UI_STRINGS.brandTagline}
               </span>
             </div>
@@ -55,10 +55,10 @@ export function AppShell({ language, onLanguageChange, children }: AppShellProps
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`inline-flex min-h-[44px] items-center rounded-lg px-3.5 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  className={`inline-flex min-h-[44px] items-center rounded-md px-3.5 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                     active
-                      ? "bg-surface-muted text-accent"
-                      : "text-fg-muted hover:bg-surface-muted/70 hover:text-fg"
+                      ? "bg-secondary text-white"
+                      : "text-slate-200 hover:bg-secondary/70 hover:text-white"
                   }`}
                 >
                   {item.label}
@@ -76,10 +76,10 @@ export function AppShell({ language, onLanguageChange, children }: AppShellProps
               aria-label={UI_STRINGS.languageLabel}
               value={language}
               onChange={(e) => onLanguageChange(e.target.value as SupportedLanguage)}
-              className="min-h-[44px] rounded-lg border border-border bg-surface-muted px-3 py-2 text-sm font-medium text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="min-h-[44px] rounded-md border border-white/25 bg-secondary px-3 py-2 text-sm font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               {SUPPORTED_LANGUAGES.map((lang) => (
-                <option key={lang.code} value={lang.code}>
+                <option key={lang.code} value={lang.code} className="bg-primary text-white">
                   {lang.label}
                 </option>
               ))}
@@ -90,7 +90,7 @@ export function AppShell({ language, onLanguageChange, children }: AppShellProps
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileMenuOpen}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border bg-surface-muted text-fg md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-white/25 bg-secondary text-white md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               {mobileMenuOpen ? (
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -104,7 +104,7 @@ export function AppShell({ language, onLanguageChange, children }: AppShellProps
         {mobileMenuOpen ? (
           <nav
             aria-label="Mobile navigation"
-            className="border-t border-border bg-surface px-4 py-2 md:hidden"
+            className="border-t border-secondary bg-primary px-4 py-2 md:hidden"
           >
             <div className="flex flex-col gap-1">
               {NAV_LINKS.map((item) => {
@@ -114,10 +114,10 @@ export function AppShell({ language, onLanguageChange, children }: AppShellProps
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-semibold ${
+                    className={`inline-flex min-h-[44px] items-center rounded-md px-3 py-2 text-sm font-semibold ${
                       active
-                        ? "bg-surface-muted text-accent"
-                        : "text-fg-muted hover:bg-surface-muted hover:text-fg"
+                        ? "bg-secondary text-white"
+                        : "text-slate-200 hover:bg-secondary/70 hover:text-white"
                     }`}
                   >
                     {item.label}
@@ -131,22 +131,22 @@ export function AppShell({ language, onLanguageChange, children }: AppShellProps
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
 
-      <footer className="border-t border-border/80 bg-surface/80">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-5 text-xs text-fg-muted md:flex-row md:items-center md:justify-between">
+      <footer className="border-t border-secondary bg-primary text-slate-200">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-5 text-xs md:flex-row md:items-center md:justify-between">
           <div className="space-y-1">
-            <p className="font-medium text-fg">{UI_STRINGS.footerNotice}</p>
+            <p className="font-semibold text-white">{UI_STRINGS.footerNotice}</p>
             <p>
               {UI_STRINGS.roadmapLanguagesLabel}: {ROADMAP_LANGUAGES.join(", ")}
             </p>
           </div>
-          <div className="flex flex-wrap gap-4">
-            <Link href="/" className="hover:text-accent">
+          <div className="flex flex-wrap gap-4 font-medium">
+            <Link href="/" className="hover:text-white hover:underline">
               {UI_STRINGS.nav.home}
             </Link>
-            <Link href="/scanner" className="hover:text-accent">
+            <Link href="/scanner" className="hover:text-white hover:underline">
               {UI_STRINGS.nav.scanner}
             </Link>
-            <Link href="/safety-center" className="hover:text-accent">
+            <Link href="/safety-center" className="hover:text-white hover:underline">
               {UI_STRINGS.nav.safetyCenter}
             </Link>
           </div>

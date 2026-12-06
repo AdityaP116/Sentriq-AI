@@ -112,7 +112,7 @@ export default function SafetyCenterPage() {
     <AppShell language={language} onLanguageChange={setLanguage}>
       <div className="space-y-8">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-fg sm:text-3xl">
+          <h1 className="text-2xl font-extrabold tracking-tight text-primary sm:text-3xl">
             Safety Center & Emergency Guidance
           </h1>
           <p className="mt-1.5 text-sm text-fg-muted">
@@ -163,10 +163,10 @@ export default function SafetyCenterPage() {
                   key={sc.id}
                   type="button"
                   onClick={() => setSelectedScenario(sc.id)}
-                  className={`min-h-[44px] rounded-lg border px-3.5 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  className={`min-h-[44px] rounded-md border px-3.5 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary ${
                     active
-                      ? "border-accent bg-accent text-accent-fg"
-                      : "border-border bg-bg text-fg hover:bg-surface-muted"
+                      ? "border-primary bg-primary text-white"
+                      : "border-border bg-surface text-primary hover:bg-surface-muted"
                   }`}
                 >
                   {sc.label}
@@ -193,8 +193,8 @@ export default function SafetyCenterPage() {
         {/* 10 Scam Prevention Guides */}
         <section aria-labelledby="guides-heading" className="space-y-4">
           <div className="flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-accent" aria-hidden="true" />
-            <h2 id="guides-heading" className="text-xl font-bold text-fg">
+            <BookOpen className="h-5 w-5 text-secondary" aria-hidden="true" />
+            <h2 id="guides-heading" className="text-xl font-bold text-primary">
               Scam Prevention Guides
             </h2>
           </div>
@@ -203,11 +203,11 @@ export default function SafetyCenterPage() {
               <Card key={topic.title}>
                 <div className="flex items-start gap-2.5">
                   <ShieldAlert
-                    className="mt-0.5 h-5 w-5 shrink-0 text-accent"
+                    className="mt-0.5 h-5 w-5 shrink-0 text-secondary"
                     aria-hidden="true"
                   />
                   <div>
-                    <h3 className="text-sm font-semibold text-fg">{topic.title}</h3>
+                    <h3 className="text-sm font-semibold text-primary">{topic.title}</h3>
                     <p className="mt-1 text-xs leading-relaxed text-fg-muted">
                       {topic.tip}
                     </p>

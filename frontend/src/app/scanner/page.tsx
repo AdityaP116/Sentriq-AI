@@ -128,7 +128,7 @@ export default function ScannerPage() {
                   type="checkbox"
                   checked={familyMode}
                   onChange={(e) => setFamilyMode(e.target.checked)}
-                  className="h-4 w-4 accent-cyan-400"
+                  className="h-4 w-4 accent-secondary"
                 />
                 <span>{UI_STRINGS.familyModeLabel}</span>
               </label>

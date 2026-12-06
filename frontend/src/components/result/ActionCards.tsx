@@ -31,7 +31,7 @@ export function ActionCards({
                 key={idx}
                 className="flex items-start gap-2.5 rounded-lg bg-surface-muted p-2.5"
               >
-                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-fg">
+                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
                   {idx + 1}
                 </span>
                 <span className="pt-0.5">{action}</span>
