@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -12,10 +14,19 @@ from app.core.rate_limiter import (
 
 install_log_redaction()
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # Re-attach after Uvicorn finishes its own logging dictConfig setup
+    install_log_redaction()
+    yield
+
+
 app = FastAPI(
     title=settings.product_name,
     version="1.0.0",
     description="Detect, explain, and prevent digital scams.",
+    lifespan=lifespan,
 )
 
 

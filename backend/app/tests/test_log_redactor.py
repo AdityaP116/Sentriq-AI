@@ -27,15 +27,35 @@ def test_redact_pii_masks_phone_email_upi_and_otp() -> None:
 
 
 def test_redact_pii_leaves_metrics_intact_while_masking_otp_and_phone() -> None:
-    line = "status=429 port=8000 elapsed=1234ms OTP 482913 phone +91-9876543210"
+    line = "status=429 port=8000 elapsed=1234ms 127.0.0.1:8011 otp=482913 OTP 482913 phone +91-9876543210"
     redacted = redact_pii(line)
     assert "status=429" in redacted
     assert "port=8000" in redacted
     assert "elapsed=1234ms" in redacted
+    assert "127.0.0.1:8011" in redacted
     assert "482913" not in redacted
     assert "9876543210" not in redacted
     assert "[REDACTED_OTP]" in redacted
     assert "[REDACTED_PHONE]" in redacted
+
+
+def test_uvicorn_style_5_arg_access_record_does_not_crash() -> None:
+    install_log_redaction()
+    logger = logging.getLogger("test.uvicorn.access")
+    record = logger.makeRecord(
+        "test.uvicorn.access",
+        logging.INFO,
+        "",
+        0,
+        '%s - "%s %s HTTP/%s" %d',
+        ("127.0.0.1:54321", "GET", "/api/v1/health?phone=+91-9876543210", "1.1", 200),
+        None,
+    )
+    assert len(record.args) == 5
+    fmt = PIIRedactingFormatter()
+    formatted = fmt.format(record)
+    assert "9876543210" not in formatted
+    assert "[REDACTED_PHONE]" in formatted
 
 
 def test_child_logger_and_exc_info_traceback_redacted() -> None:
