@@ -10,7 +10,10 @@ _PHONE_RE = re.compile(
     r"(?<!\d)(?:\+91[\s-]?)?[6-9]\d{9}(?!\d)"
     r"|(?<!\d)\+\d{1,3}[\s-]?\d{4,5}[\s-]?\d{4,6}(?!\d)"
 )
-_OTP_RE = re.compile(r"(?<!\d)\d{4,8}(?!\d)")
+# Mask 4-8 digit OTP-like numbers, but leave key=value metrics like port=8000 or elapsed=1234ms intact
+_OTP_RE = re.compile(r"(?<![=\w])\b\d{4,8}\b(?!(?:ms|s)\b)")
+
+_INSTALLED = False
 
 
 def redact_pii(text: str) -> str:
@@ -32,13 +35,48 @@ class PIIRedactingFilter(logging.Filter):
             rendered = record.getMessage()
             record.msg = redact_pii(rendered)
             record.args = ()
+        if record.exc_text:
+            record.exc_text = redact_pii(record.exc_text)
         return True
 
 
+class PIIRedactingFormatter(logging.Formatter):
+    """Formatter wrapper that redacts both formatted messages and exc_info tracebacks."""
+
+    def __init__(self, base: logging.Formatter | None = None) -> None:
+        super().__init__()
+        self._base = base or logging.Formatter(
+            "%(levelname)s:%(name)s:%(message)s"
+        )
+
+    def format(self, record: logging.LogRecord) -> str:
+        return redact_pii(self._base.format(record))
+
+
 def install_log_redaction() -> None:
-    """Attach PIIRedactingFilter to the root logger and standard web loggers."""
-    filt = PIIRedactingFilter()
+    """Install log redaction globally via LogRecordFactory and handler formatters."""
+    global _INSTALLED
+    if _INSTALLED:
+        return
+    _INSTALLED = True
+
+    orig_factory = logging.getLogRecordFactory()
+
+    def redacting_factory(*args, **kwargs) -> logging.LogRecord:
+        record = orig_factory(*args, **kwargs)
+        if isinstance(record.msg, str):
+            try:
+                rendered = record.getMessage()
+            except Exception:
+                rendered = str(record.msg)
+            record.msg = redact_pii(rendered)
+            record.args = ()
+        return record
+
+    logging.setLogRecordFactory(redacting_factory)
+
     for name in ("", "uvicorn", "uvicorn.error", "uvicorn.access", "fastapi"):
         logger = logging.getLogger(name)
-        if not any(isinstance(f, PIIRedactingFilter) for f in logger.filters):
-            logger.addFilter(filt)
+        for handler in logger.handlers:
+            if not isinstance(handler.formatter, PIIRedactingFormatter):
+                handler.setFormatter(PIIRedactingFormatter(handler.formatter))

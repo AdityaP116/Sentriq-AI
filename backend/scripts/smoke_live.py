@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import socket
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -38,15 +39,25 @@ async def main(verbose: bool = False) -> int:
         sample = "Your HDFC account will be blocked within 24 hours. Share OTP now."
         norm = normalize_input(sample)
         hits = evaluate_rules(norm.normalized)
+        t0 = time.monotonic()
         res, degraded = await analyze_with_llm(norm.normalized, hits)
+        elapsed_gemini = time.monotonic() - t0
         if degraded or res is None:
             vlog(f"gemini model={settings.gemini_model}, reason={get_last_degraded_reason()}")
-            report("gemini_live", "FAIL", f"degraded={degraded}, reason={get_last_degraded_reason()}")
+            report(
+                "gemini_live",
+                "FAIL",
+                f"degraded={degraded}, elapsed={elapsed_gemini:.2f}s, reason={get_last_degraded_reason()}",
+            )
         else:
             validated = validate_llm_flags(res.red_flags, norm)
             all_verbatim = all(f.text in norm.original for f in validated)
             if all_verbatim:
-                report("gemini_live", "PASS", f"scam_type={res.scam_type}, flags={len(validated)}")
+                report(
+                    "gemini_live",
+                    "PASS",
+                    f"scam_type={res.scam_type}, flags={len(validated)}, elapsed={elapsed_gemini:.2f}s",
+                )
             else:
                 report("gemini_live", "FAIL", "non-verbatim flag found")
 
@@ -129,6 +140,24 @@ async def main(verbose: bool = False) -> int:
         report("prompt_injection", "PASS", f"verdict={inj_fusion.verdict}")
     else:
         report("prompt_injection", "FAIL", f"verdict={inj_fusion.verdict}")
+
+    # 7. Total /analyze timing for a sample message containing a URL
+    from app.api.routes_analyze import analyze as analyze_endpoint
+    from app.models.schemas import AnalyzeRequest
+
+    t_start = time.monotonic()
+    url_msg_resp = await analyze_endpoint(
+        AnalyzeRequest(
+            input_type="text",
+            content="Update KYC at https://google.com within 24 hours.",
+        )
+    )
+    total_elapsed = time.monotonic() - t_start
+    report(
+        "analyze_with_url_timing",
+        "PASS",
+        f"total={total_elapsed:.2f}s, degraded={url_msg_resp.degraded}, urls={len(url_msg_resp.urls)}",
+    )
 
     return 1 if failures else 0
 

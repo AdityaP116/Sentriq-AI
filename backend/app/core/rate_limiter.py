@@ -29,6 +29,13 @@ class PerProcessRateLimiter:
     def reset(self) -> None:
         self._hits.clear()
 
+    def _evict_stale(self, cutoff: float) -> None:
+        stale_ips = [
+            ip for ip, dq in self._hits.items() if not dq or dq[-1] <= cutoff
+        ]
+        for ip in stale_ips:
+            del self._hits[ip]
+
     def allow(self, client_ip: str) -> bool:
         limit = (
             self.limit_per_min
@@ -36,8 +43,9 @@ class PerProcessRateLimiter:
             else settings.rate_limit_per_min
         )
         now = self.clock()
-        bucket = self._hits[client_ip]
         cutoff = now - self.window_seconds
+        self._evict_stale(cutoff)
+        bucket = self._hits[client_ip]
         while bucket and bucket[0] <= cutoff:
             bucket.popleft()
         if len(bucket) >= limit:

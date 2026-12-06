@@ -17,6 +17,20 @@ def test_rate_limiter_under_over_and_window_reset() -> None:
     assert limiter.allow("1.2.3.4") is True
 
 
+def test_rate_limiter_evicts_stale_ip_entries() -> None:
+    now = [100.0]
+    limiter = PerProcessRateLimiter(limit_per_min=2, window_seconds=60.0, clock=lambda: now[0])
+    assert limiter.allow("10.0.0.1") is True
+    assert limiter.allow("10.0.0.2") is True
+    assert len(limiter._hits) == 2
+
+    now[0] += 61.0
+    assert limiter.allow("10.0.0.3") is True
+    assert "10.0.0.1" not in limiter._hits
+    assert "10.0.0.2" not in limiter._hits
+    assert list(limiter._hits.keys()) == ["10.0.0.3"]
+
+
 def test_rate_limit_middleware_429_and_proxy_header(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
