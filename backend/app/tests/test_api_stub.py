@@ -68,3 +68,88 @@ def test_analyze_oversize_content_fails() -> None:
         json={"input_type": "text", "content": "a" * 5001},
     )
     assert resp.status_code == 422
+
+
+def test_analyze_fake_kyc_with_new_domain_is_high_risk(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.core.url_analyzer import UrlAnalysisResult
+    from app.models.schemas import UrlAnalysis, UrlFinding, UrlParts
+
+    async def mock_llm_down(*args, **kwargs):
+        return None, True
+
+    async def mock_url_new_domain(u: str, **kwargs):
+        return UrlAnalysisResult(
+            analysis=UrlAnalysis(
+                original=u,
+                normalized="http://hdfc-kyc.xyz/login",
+                parts=UrlParts(subdomain="", domain="hdfc-kyc", tld="xyz"),
+                findings=[
+                    UrlFinding(
+                        signal_id="domain_age_lt_30d",
+                        part="domain",
+                        value="3 days",
+                        reason="Domain registered 3 days ago",
+                        severity="high",
+                    )
+                ],
+                reputation={"safe_browsing": "unknown", "virustotal": None},
+            ),
+            score=80.0,
+            overrides=["new_domain_brand_sim"],
+        )
+
+    monkeypatch.setattr("app.api.routes_analyze.analyze_with_llm", mock_llm_down)
+    monkeypatch.setattr("app.api.routes_analyze.analyze_url", mock_url_new_domain)
+
+    resp = client.post(
+        "/api/v1/analyze",
+        json={
+            "input_type": "text",
+            "content": "Dear HDFC user, update KYC at hxxp://hdfc-kyc[.]xyz/login within 24 hours.",
+        },
+    )
+    assert resp.status_code == 200
+    parsed = AnalyzeResponse(**resp.json())
+    assert parsed.verdict == "high_risk"
+    assert len(parsed.urls) == 1
+    assert parsed.urls[0].findings[0].signal_id == "domain_age_lt_30d"
+
+
+def test_analyze_genuine_hdfc_link_not_high_risk(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.core.url_analyzer import UrlAnalysisResult
+    from app.models.schemas import UrlAnalysis, UrlParts
+
+    async def mock_llm_down(*args, **kwargs):
+        return None, True
+
+    async def mock_url_safe(u: str, **kwargs):
+        return UrlAnalysisResult(
+            analysis=UrlAnalysis(
+                original=u,
+                normalized="https://hdfcbank.com",
+                parts=UrlParts(subdomain="", domain="hdfcbank", tld="com"),
+                findings=[],
+                reputation={"safe_browsing": "unknown", "virustotal": None},
+            ),
+            score=0.0,
+            overrides=[],
+        )
+
+    monkeypatch.setattr("app.api.routes_analyze.analyze_with_llm", mock_llm_down)
+    monkeypatch.setattr("app.api.routes_analyze.analyze_url", mock_url_safe)
+
+    resp = client.post(
+        "/api/v1/analyze",
+        json={
+            "input_type": "url",
+            "content": "hdfcbank.com",
+        },
+    )
+    assert resp.status_code == 200
+    parsed = AnalyzeResponse(**resp.json())
+    assert parsed.verdict == "likely_safe"
+    assert parsed.score_breakdown.rules is None

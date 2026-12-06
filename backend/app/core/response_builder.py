@@ -8,6 +8,7 @@ from app.models.schemas import (
     RedFlag,
     ScamType,
     Tactic,
+    UrlAnalysis,
 )
 
 _SEVERITY_RANK = {"high": 3, "medium": 2, "low": 1}
@@ -40,6 +41,7 @@ def build_response(
     llm_result: LLMResult | None,
     degraded: bool,
     rule_tactics: list[Tactic],
+    urls: list[UrlAnalysis] | None = None,
     output_language: str = "en",
 ) -> AnalyzeResponse:
     """Assemble the final AnalyzeResponse (FR-EG-1)."""
@@ -85,7 +87,7 @@ def build_response(
         summary=summary,
         tactics=tactics,
         red_flags=merged_flags,
-        urls=[],
+        urls=urls or [],
         score_breakdown=fusion_result.breakdown,
         recommended_actions=actions,
         legit_version=legit_version,

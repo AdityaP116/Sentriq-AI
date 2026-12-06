@@ -1,74 +1,42 @@
 [
-  {
-    "brand": "HDFC Bank",
-    "official_domains": ["hdfcbank.com", "hdfcbank.net"],
-    "aliases": ["hdfc", "hdfc bank", "hdfcbank"],
-    "category": "bank"
-  },
-  {
-    "brand": "State Bank of India",
-    "official_domains": ["sbi.co.in", "onlinesbi.sbi"],
-    "aliases": ["sbi", "state bank", "onlinesbi", "yono"],
-    "category": "bank"
-  },
-  {
-    "brand": "ICICI Bank",
-    "official_domains": ["icicibank.com"],
-    "aliases": ["icici", "icici bank", "icicibank"],
-    "category": "bank"
-  },
-  {
-    "brand": "Axis Bank",
-    "official_domains": ["axisbank.com"],
-    "aliases": ["axis", "axis bank", "axisbank"],
-    "category": "bank"
-  },
-  {
-    "brand": "PhonePe",
-    "official_domains": ["phonepe.com"],
-    "aliases": ["phonepe", "phone pe"],
-    "category": "upi"
-  },
-  {
-    "brand": "Google Pay",
-    "official_domains": ["pay.google.com"],
-    "aliases": ["gpay", "google pay"],
-    "category": "upi"
-  },
-  {
-    "brand": "Paytm",
-    "official_domains": ["paytm.com"],
-    "aliases": ["paytm"],
-    "category": "upi"
-  },
-  {
-    "brand": "India Post",
-    "official_domains": ["indiapost.gov.in"],
-    "aliases": ["india post", "indiapost"],
-    "category": "courier"
-  },
-  {
-    "brand": "Amazon",
-    "official_domains": ["amazon.in", "amazon.com"],
-    "aliases": ["amazon"],
-    "category": "ecommerce"
-  },
-  {
-    "brand": "Flipkart",
-    "official_domains": ["flipkart.com"],
-    "aliases": ["flipkart"],
-    "category": "ecommerce"
-  },
-  {
-    "brand": "Airtel",
-    "official_domains": ["airtel.in"],
-    "aliases": ["airtel"],
-    "category": "telecom"
-  },
-  {
-    "brand": "Jio",
-    "official_domains": ["jio.com"],
-    "aliases": ["jio", "reliance jio"],
-    "category": "telecom"
-  }
+  {"brand": "HDFC Bank", "official_domains": ["hdfcbank.com", "hdfcbank.net"], "aliases": ["hdfc", "hdfc bank", "hdfcbank"], "category": "bank"},
+  {"brand": "State Bank of India", "official_domains": ["sbi.co.in", "onlinesbi.sbi"], "aliases": ["sbi", "state bank", "onlinesbi", "yono"], "category": "bank"},
+  {"brand": "ICICI Bank", "official_domains": ["icicibank.com"], "aliases": ["icici", "icici bank", "icicibank"], "category": "bank"},
+  {"brand": "Axis Bank", "official_domains": ["axisbank.com"], "aliases": ["axis", "axis bank", "axisbank"], "category": "bank"},
+  {"brand": "Kotak Mahindra Bank", "official_domains": ["kotak.com"], "aliases": ["kotak", "kotak bank"], "category": "bank"},
+  {"brand": "Punjab National Bank", "official_domains": ["pnbindia.in"], "aliases": ["pnb", "punjab national bank"], "category": "bank"},
+  {"brand": "Bank of Baroda", "official_domains": ["bankofbaroda.in"], "aliases": ["bob", "bank of baroda"], "category": "bank"},
+  {"brand": "Canara Bank", "official_domains": ["canarabank.com"], "aliases": ["canara", "canara bank"], "category": "bank"},
+  {"brand": "Union Bank of India", "official_domains": ["unionbankofindia.co.in"], "aliases": ["union bank"], "category": "bank"},
+  {"brand": "IndusInd Bank", "official_domains": ["indusind.com"], "aliases": ["indusind"], "category": "bank"},
+  {"brand": "Yes Bank", "official_domains": ["yesbank.in"], "aliases": ["yes bank", "yesbank"], "category": "bank"},
+  {"brand": "IDFC First Bank", "official_domains": ["idfcfirstbank.com"], "aliases": ["idfc", "idfc first"], "category": "bank"},
+  {"brand": "PhonePe", "official_domains": ["phonepe.com"], "aliases": ["phonepe", "phone pe"], "category": "upi"},
+  {"brand": "Google Pay", "official_domains": ["pay.google.com"], "aliases": ["gpay", "google pay"], "category": "upi"},
+  {"brand": "Paytm", "official_domains": ["paytm.com"], "aliases": ["paytm"], "category": "upi"},
+  {"brand": "BHIM", "official_domains": ["bhimupi.org.in", "npci.org.in"], "aliases": ["bhim", "bhim upi", "npci"], "category": "upi"},
+  {"brand": "Amazon Pay", "official_domains": ["amazon.in"], "aliases": ["amazon pay"], "category": "upi"},
+  {"brand": "CRED", "official_domains": ["cred.club"], "aliases": ["cred"], "category": "upi"},
+  {"brand": "Airtel", "official_domains": ["airtel.in"], "aliases": ["airtel"], "category": "telecom"},
+  {"brand": "Jio", "official_domains": ["jio.com"], "aliases": ["jio", "reliance jio"], "category": "telecom"},
+  {"brand": "Vi", "official_domains": ["myvi.in"], "aliases": ["vodafone", "idea", "myvi"], "category": "telecom"},
+  {"brand": "BSNL", "official_domains": ["bsnl.co.in"], "aliases": ["bsnl"], "category": "telecom"},
+  {"brand": "India Post", "official_domains": ["indiapost.gov.in"], "aliases": ["india post", "indiapost"], "category": "courier"},
+  {"brand": "Blue Dart", "official_domains": ["bluedart.com"], "aliases": ["bluedart", "blue dart"], "category": "courier"},
+  {"brand": "Delhivery", "official_domains": ["delhivery.com"], "aliases": ["delhivery"], "category": "courier"},
+  {"brand": "DTDC", "official_domains": ["dtdc.in"], "aliases": ["dtdc"], "category": "courier"},
+  {"brand": "Amazon", "official_domains": ["amazon.in", "amazon.com"], "aliases": ["amazon"], "category": "ecommerce"},
+  {"brand": "Flipkart", "official_domains": ["flipkart.com"], "aliases": ["flipkart"], "category": "ecommerce"},
+  {"brand": "Myntra", "official_domains": ["myntra.com"], "aliases": ["myntra"], "category": "ecommerce"},
+  {"brand": "Meesho", "official_domains": ["meesho.com"], "aliases": ["meesho"], "category": "ecommerce"},
+  {"brand": "Zomato", "official_domains": ["zomato.com"], "aliases": ["zomato"], "category": "ecommerce"},
+  {"brand": "Swiggy", "official_domains": ["swiggy.com"], "aliases": ["swiggy"], "category": "ecommerce"},
+  {"brand": "IRCTC", "official_domains": ["irctc.co.in"], "aliases": ["irctc"], "category": "government"},
+  {"brand": "UIDAI", "official_domains": ["uidai.gov.in"], "aliases": ["uidai", "aadhaar"], "category": "government"},
+  {"brand": "Income Tax India", "official_domains": ["incometax.gov.in"], "aliases": ["income tax", "efiling"], "category": "government"},
+  {"brand": "EPFO", "official_domains": ["epfindia.gov.in"], "aliases": ["epfo", "epf"], "category": "government"},
+  {"brand": "DigiLocker", "official_domains": ["digilocker.gov.in"], "aliases": ["digilocker"], "category": "government"},
+  {"brand": "BESCOM", "official_domains": ["bescom.karnataka.gov.in"], "aliases": ["bescom"], "category": "utility"},
+  {"brand": "MSEDCL", "official_domains": ["mahadiscom.in"], "aliases": ["msedcl", "mahadiscom"], "category": "utility"},
+  {"brand": "Tata Power", "official_domains": ["tatapower.com"], "aliases": ["tata power", "tatapower"], "category": "utility"}
 ]
