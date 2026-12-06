@@ -1,0 +1,634 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AI Scam Shield",
+    "description": "Detect, explain, and prevent digital scams.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "summary": "Health",
+        "description": "Health check endpoint.",
+        "operationId": "health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/samples": {
+      "get": {
+        "summary": "Get Samples",
+        "description": "Return curated demo samples (SRS 6.5).",
+        "operationId": "get_samples_api_v1_samples_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response Get Samples Api V1 Samples Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analyze": {
+      "post": {
+        "summary": "Analyze",
+        "description": "Run normalize -> extract -> rules + url_analyzer -> LLM -> fusion -> response.",
+        "operationId": "analyze_api_v1_analyze_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyzeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyzeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnalyzeRequest": {
+        "properties": {
+          "input_type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "url",
+              "email",
+              "image"
+            ],
+            "title": "Input Type",
+            "default": "text"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Content"
+          },
+          "output_language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "hi",
+              "mr"
+            ],
+            "title": "Output Language",
+            "default": "en"
+          },
+          "family_mode": {
+            "type": "boolean",
+            "title": "Family Mode",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "content"
+        ],
+        "title": "AnalyzeRequest",
+        "description": "Request payload for POST /api/v1/analyze."
+      },
+      "AnalyzeResponse": {
+        "properties": {
+          "analysis_id": {
+            "type": "string",
+            "title": "Analysis Id"
+          },
+          "degraded": {
+            "type": "boolean",
+            "title": "Degraded",
+            "default": false
+          },
+          "degraded_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Degraded Reason"
+          },
+          "input_language": {
+            "type": "string",
+            "title": "Input Language",
+            "default": "en"
+          },
+          "risk_score": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Risk Score"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "likely_safe",
+              "suspicious",
+              "high_risk"
+            ],
+            "title": "Verdict"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "scam_type": {
+            "type": "string",
+            "enum": [
+              "phishing_generic",
+              "bank_kyc_phishing",
+              "upi_payment_fraud",
+              "fake_job_internship",
+              "lottery_prize",
+              "utility_disconnection",
+              "tech_support",
+              "investment_crypto",
+              "romance_sextortion",
+              "digital_arrest",
+              "delivery_courier",
+              "fake_ecommerce",
+              "unknown_suspicious",
+              "safe"
+            ],
+            "title": "Scam Type"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "tactics": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "urgency",
+                "fear",
+                "authority_impersonation",
+                "greed",
+                "scarcity",
+                "trust_exploitation",
+                "curiosity",
+                "isolation",
+                "sunk_cost"
+              ]
+            },
+            "type": "array",
+            "title": "Tactics"
+          },
+          "red_flags": {
+            "items": {
+              "$ref": "#/components/schemas/RedFlag"
+            },
+            "type": "array",
+            "title": "Red Flags"
+          },
+          "urls": {
+            "items": {
+              "$ref": "#/components/schemas/UrlAnalysis"
+            },
+            "type": "array",
+            "title": "Urls"
+          },
+          "score_breakdown": {
+            "$ref": "#/components/schemas/ScoreBreakdown"
+          },
+          "recommended_actions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Recommended Actions"
+          },
+          "legit_version": {
+            "type": "string",
+            "title": "Legit Version",
+            "default": ""
+          },
+          "tip": {
+            "type": "string",
+            "title": "Tip",
+            "default": ""
+          },
+          "quiz": {
+            "items": {
+              "$ref": "#/components/schemas/QuizItem"
+            },
+            "type": "array",
+            "title": "Quiz"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer",
+            "default": "Advisory only. Verify through official channels."
+          }
+        },
+        "type": "object",
+        "required": [
+          "analysis_id",
+          "risk_score",
+          "verdict",
+          "confidence",
+          "scam_type",
+          "summary",
+          "score_breakdown"
+        ],
+        "title": "AnalyzeResponse",
+        "description": "Response payload for POST /api/v1/analyze."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "ok"
+          },
+          "components": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Components"
+          }
+        },
+        "type": "object",
+        "title": "HealthResponse"
+      },
+      "QuizItem": {
+        "properties": {
+          "q": {
+            "type": "string",
+            "title": "Q"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "answer": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Answer"
+          },
+          "explain": {
+            "type": "string",
+            "title": "Explain"
+          }
+        },
+        "type": "object",
+        "required": [
+          "q",
+          "options",
+          "answer",
+          "explain"
+        ],
+        "title": "QuizItem"
+      },
+      "RedFlag": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "rule",
+              "url",
+              "llm"
+            ],
+            "title": "Source"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "span": {
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Span"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "tactic": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "urgency",
+                  "fear",
+                  "authority_impersonation",
+                  "greed",
+                  "scarcity",
+                  "trust_exploitation",
+                  "curiosity",
+                  "isolation",
+                  "sunk_cost"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tactic"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Severity",
+            "default": "medium"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "text",
+          "span",
+          "reason"
+        ],
+        "title": "RedFlag",
+        "description": "A specific span of input that contributed to risk."
+      },
+      "ScoreBreakdown": {
+        "properties": {
+          "rules": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rules"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "llm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Llm"
+          },
+          "ml": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ml"
+          },
+          "overrides": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Overrides"
+          }
+        },
+        "type": "object",
+        "title": "ScoreBreakdown"
+      },
+      "UrlAnalysis": {
+        "properties": {
+          "original": {
+            "type": "string",
+            "title": "Original"
+          },
+          "normalized": {
+            "type": "string",
+            "title": "Normalized"
+          },
+          "parts": {
+            "$ref": "#/components/schemas/UrlParts"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/UrlFinding"
+            },
+            "type": "array",
+            "title": "Findings"
+          },
+          "reputation": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Reputation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "original",
+          "normalized",
+          "parts"
+        ],
+        "title": "UrlAnalysis"
+      },
+      "UrlFinding": {
+        "properties": {
+          "signal_id": {
+            "type": "string",
+            "title": "Signal Id"
+          },
+          "part": {
+            "type": "string",
+            "enum": [
+              "scheme",
+              "subdomain",
+              "domain",
+              "tld",
+              "path",
+              "query"
+            ],
+            "title": "Part"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Severity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signal_id",
+          "part",
+          "value",
+          "reason",
+          "severity"
+        ],
+        "title": "UrlFinding"
+      },
+      "UrlParts": {
+        "properties": {
+          "subdomain": {
+            "type": "string",
+            "title": "Subdomain",
+            "default": ""
+          },
+          "domain": {
+            "type": "string",
+            "title": "Domain",
+            "default": ""
+          },
+          "tld": {
+            "type": "string",
+            "title": "Tld",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "UrlParts"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
