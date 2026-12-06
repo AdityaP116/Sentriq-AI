@@ -1,0 +1,74 @@
+[
+  {
+    "brand": "HDFC Bank",
+    "official_domains": ["hdfcbank.com", "hdfcbank.net"],
+    "aliases": ["hdfc", "hdfc bank", "hdfcbank"],
+    "category": "bank"
+  },
+  {
+    "brand": "State Bank of India",
+    "official_domains": ["sbi.co.in", "onlinesbi.sbi"],
+    "aliases": ["sbi", "state bank", "onlinesbi", "yono"],
+    "category": "bank"
+  },
+  {
+    "brand": "ICICI Bank",
+    "official_domains": ["icicibank.com"],
+    "aliases": ["icici", "icici bank", "icicibank"],
+    "category": "bank"
+  },
+  {
+    "brand": "Axis Bank",
+    "official_domains": ["axisbank.com"],
+    "aliases": ["axis", "axis bank", "axisbank"],
+    "category": "bank"
+  },
+  {
+    "brand": "PhonePe",
+    "official_domains": ["phonepe.com"],
+    "aliases": ["phonepe", "phone pe"],
+    "category": "upi"
+  },
+  {
+    "brand": "Google Pay",
+    "official_domains": ["pay.google.com"],
+    "aliases": ["gpay", "google pay"],
+    "category": "upi"
+  },
+  {
+    "brand": "Paytm",
+    "official_domains": ["paytm.com"],
+    "aliases": ["paytm"],
+    "category": "upi"
+  },
+  {
+    "brand": "India Post",
+    "official_domains": ["indiapost.gov.in"],
+    "aliases": ["india post", "indiapost"],
+    "category": "courier"
+  },
+  {
+    "brand": "Amazon",
+    "official_domains": ["amazon.in", "amazon.com"],
+    "aliases": ["amazon"],
+    "category": "ecommerce"
+  },
+  {
+    "brand": "Flipkart",
+    "official_domains": ["flipkart.com"],
+    "aliases": ["flipkart"],
+    "category": "ecommerce"
+  },
+  {
+    "brand": "Airtel",
+    "official_domains": ["airtel.in"],
+    "aliases": ["airtel"],
+    "category": "telecom"
+  },
+  {
+    "brand": "Jio",
+    "official_domains": ["jio.com"],
+    "aliases": ["jio", "reliance jio"],
+    "category": "telecom"
+  }
+]

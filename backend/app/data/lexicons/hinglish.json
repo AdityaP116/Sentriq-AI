@@ -1,0 +1,86 @@
+{
+  "urgency": {
+    "tactic": "urgency",
+    "weight": 0.75,
+    "reason": "Creates artificial urgency in Hinglish to rush your decision",
+    "phrases": [
+      "turant",
+      "abhi",
+      "aaj hi",
+      "24 ghante",
+      "aakhri mauka",
+      "jaldi karo",
+      "fatafat"
+    ]
+  },
+  "fake_authority": {
+    "tactic": "authority_impersonation",
+    "weight": 0.80,
+    "reason": "Impersonates an official authority in Hinglish",
+    "phrases": [
+      "bank adhikari",
+      "police station",
+      "cyber police",
+      "sarkari",
+      "bijli vibhag"
+    ]
+  },
+  "sensitive_data": {
+    "tactic": "trust_exploitation",
+    "weight": 0.90,
+    "reason": "Requests sensitive OTP, PIN, or identity details in Hinglish",
+    "phrases": [
+      "otp bhejo",
+      "otp batao",
+      "pin daalo",
+      "pin bhejo",
+      "aadhaar bhejo",
+      "pan number"
+    ]
+  },
+  "payment_demand": {
+    "tactic": "greed",
+    "weight": 0.85,
+    "reason": "Demands an upfront fee or payment in Hinglish",
+    "phrases": [
+      "registration charge",
+      "processing charge",
+      "paise bhejo",
+      "fee jama karo"
+    ]
+  },
+  "threat_fear": {
+    "tactic": "fear",
+    "weight": 0.85,
+    "reason": "Uses threats of account closure or disconnection in Hinglish",
+    "phrases": [
+      "account band ho jayega",
+      "khata band",
+      "bijli kat jayegi",
+      "sim band ho jayega",
+      "giraftari",
+      "kanooni karwai"
+    ]
+  },
+  "greed": {
+    "tactic": "greed",
+    "weight": 0.75,
+    "reason": "Promises unrealistic prizes or returns in Hinglish",
+    "phrases": [
+      "inaam jeeta",
+      "lottery lagi",
+      "muft gift",
+      "double paise"
+    ]
+  },
+  "isolation": {
+    "tactic": "isolation",
+    "weight": 0.85,
+    "reason": "Pressures you not to tell anyone in Hinglish",
+    "phrases": [
+      "kisi ko mat batana",
+      "call mat kaatna",
+      "gharwalon ko mat batana"
+    ]
+  }
+}

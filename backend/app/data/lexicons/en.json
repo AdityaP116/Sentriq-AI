@@ -1,0 +1,118 @@
+{
+  "urgency": {
+    "tactic": "urgency",
+    "weight": 0.75,
+    "reason": "Creates artificial urgency to rush your decision",
+    "phrases": [
+      "within 24 hours",
+      "within 12 hours",
+      "within 2 hours",
+      "immediately",
+      "urgent action required",
+      "last chance",
+      "expires today",
+      "act now",
+      "tonight",
+      "final notice",
+      "final warning"
+    ]
+  },
+  "fake_authority": {
+    "tactic": "authority_impersonation",
+    "weight": 0.80,
+    "reason": "Impersonates an official authority or institution",
+    "phrases": [
+      "rbi",
+      "reserve bank",
+      "cbi",
+      "police",
+      "cyber cell",
+      "customs",
+      "income tax",
+      "government of india",
+      "kyc department",
+      "electricity board",
+      "trai"
+    ]
+  },
+  "sensitive_data": {
+    "tactic": "trust_exploitation",
+    "weight": 0.90,
+    "reason": "Requests sensitive credentials or personal identity details",
+    "phrases": [
+      "share otp",
+      "enter otp",
+      "send otp",
+      "enter pin",
+      "upi pin",
+      "cvv",
+      "password",
+      "aadhaar",
+      "pan card",
+      "card number",
+      "bank details"
+    ]
+  },
+  "payment_demand": {
+    "tactic": "greed",
+    "weight": 0.85,
+    "reason": "Demands an upfront fee or tricks you into authorizing a payment",
+    "phrases": [
+      "registration fee",
+      "processing fee",
+      "refundable deposit",
+      "security deposit",
+      "claim fee",
+      "customs fee",
+      "enter pin to receive",
+      "send money to receive",
+      "pay to unlock"
+    ]
+  },
+  "threat_fear": {
+    "tactic": "fear",
+    "weight": 0.85,
+    "reason": "Uses threats of loss, disconnection, or legal action to induce fear",
+    "phrases": [
+      "account will be blocked",
+      "account blocked",
+      "account suspended",
+      "will be disconnected",
+      "power cut",
+      "sim disconnected",
+      "legal action",
+      "arrest warrant",
+      "digital arrest",
+      "parcel held"
+    ]
+  },
+  "greed": {
+    "tactic": "greed",
+    "weight": 0.75,
+    "reason": "Promises unrealistic rewards, prizes, or guaranteed returns",
+    "phrases": [
+      "you won",
+      "you have won",
+      "lottery",
+      "prize money",
+      "guaranteed returns",
+      "double your money",
+      "free gift",
+      "cashback reward",
+      "lucky winner"
+    ]
+  },
+  "isolation": {
+    "tactic": "isolation",
+    "weight": 0.85,
+    "reason": "Pressures you to stay silent or isolated from others",
+    "phrases": [
+      "do not tell anyone",
+      "don't tell anyone",
+      "keep this confidential",
+      "stay on the call",
+      "do not disconnect",
+      "do not inform family"
+    ]
+  }
+}
