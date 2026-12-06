@@ -1,13 +1,13 @@
-export type SupportedLanguage = "en";
+export type SupportedLanguage = "en" | "hi" | "mr";
 
 export const SUPPORTED_LANGUAGES: readonly { code: SupportedLanguage; label: string }[] = [
   { code: "en", label: "English" },
+  { code: "hi", label: "हिन्दी (Hindi)" },
+  { code: "mr", label: "मराठी (Marathi)" },
 ] as const;
 
 export const ROADMAP_LANGUAGES: readonly string[] = [
   "Hinglish messages (supported as input)",
-  "Hindi (hi)",
-  "Marathi (mr)",
   "Tamil",
   "Telugu",
   "Bengali",
@@ -23,7 +23,14 @@ export const VERDICT_LABELS: Record<VerdictKey, string> = {
 
 export const UI_STRINGS = {
   brandName: "Sentriq-AI",
+  brandTagline: "AI Scam Shield",
+  nav: {
+    home: "Home",
+    scanner: "Scanner",
+    safetyCenter: "Safety Center",
+  },
   languageLabel: "Output language",
+  familyModeLabel: "Family Mode (simpler view)",
   roadmapLanguagesLabel: "Roadmap",
   footerNotice: "We never open links on your device. Never share OTPs.",
   healthWakingUp: "Waking up the server...",
@@ -91,6 +98,7 @@ export const UI_STRINGS = {
     actionsHeading: "What to do now",
     legitHeading: "What a real message looks like",
     tipHeading: "Awareness tip",
+    scoreBreakdownHeading: "How this score was calculated",
     feedbackHeading: "Was this helpful?",
     feedbackStubNote: "Preview only — feedback is not saved yet.",
     retryButton: "Retry check",

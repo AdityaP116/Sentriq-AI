@@ -14,13 +14,14 @@
     "gen:types": "openapi-typescript http://127.0.0.1:8000/openapi.json -o src/lib/api/openapi.d.ts"
   },
   "dependencies": {
+    "lucide-react": "0.475.0",
     "next": "15.5.29",
     "react": "19.0.0",
     "react-dom": "19.0.0"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "3.3.1",
     "@axe-core/playwright": "4.10.1",
+    "@eslint/eslintrc": "3.3.1",
     "@playwright/test": "1.51.1",
     "@testing-library/jest-dom": "6.6.3",
     "@testing-library/react": "16.2.0",

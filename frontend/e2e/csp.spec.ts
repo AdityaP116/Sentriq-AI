@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("production build loads under strict CSP and hydrates interactive tabs/buttons", async ({
+test("production build loads under strict CSP and hydrates interactive scanner controls", async ({
   page,
 }) => {
   const cspErrors: string[] = [];
@@ -16,7 +16,7 @@ test("production build loads under strict CSP and hydrates interactive tabs/butt
   });
   page.on("pageerror", (err) => pageErrors.push(err.message));
 
-  const resp = await page.goto("/", { waitUntil: "networkidle" });
+  const resp = await page.goto("/scanner", { waitUntil: "networkidle" });
   expect(resp?.status()).toBe(200);
   expect(resp?.headers()["content-security-policy"]).toContain("nonce-");
 

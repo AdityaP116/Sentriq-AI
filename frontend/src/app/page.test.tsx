@@ -1,12 +1,27 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import HomePage from "./page";
+import LandingPage from "./page";
+import ScannerPage from "./scanner/page";
 import { UI_STRINGS } from "@/lib/i18n";
 
-describe("HomePage error and retry states", () => {
-  it("shows 429 error banner with Retry button and retries on click", async () => {
+describe("LandingPage", () => {
+  it("renders hero headline and primary CTA to /scanner", () => {
+    render(<LandingPage />);
+    expect(
+      screen.getByText("Detect Scams Before They Cost You.")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Analyze Suspicious Content/i })
+    ).toHaveAttribute("href", "/scanner");
+  });
+});
+
+describe("ScannerPage error, retry, family mode, and session-only history", () => {
+  it("shows 429 error banner with Retry button, retries, and records session-only history without browser storage", async () => {
     const user = userEvent.setup();
+    const setItemSpy = vi.spyOn(Storage.prototype, "setItem");
+
     const fetchMock = vi
       .fn()
       // /health
@@ -34,7 +49,7 @@ describe("HomePage error and retry states", () => {
             tactics: [],
             red_flags: [],
             urls: [],
-            score_breakdown: {},
+            score_breakdown: { rules: 0, url: null, llm: 10, ml: null, overrides: [] },
             recommended_actions: ["Stay cautious"],
             legit_version: "Looks genuine.",
             tip: "Check carefully.",
@@ -45,7 +60,12 @@ describe("HomePage error and retry states", () => {
 
     vi.stubGlobal("fetch", fetchMock);
 
-    render(<HomePage />);
+    render(<ScannerPage />);
+    const familyCheckbox = screen.getByRole("checkbox", {
+      name: UI_STRINGS.familyModeLabel,
+    });
+    await user.click(familyCheckbox);
+
     const textarea = screen.getByRole("textbox");
     await user.type(textarea, "Hello friend");
     await user.click(
@@ -63,6 +83,12 @@ describe("HomePage error and retry states", () => {
     await waitFor(() =>
       expect(screen.getByText("Likely Safe")).toBeInTheDocument()
     );
+    expect(
+      screen.getByText(/Recent checks \(session-only, cleared on refresh\)/i)
+    ).toBeInTheDocument();
+    expect(setItemSpy).not.toHaveBeenCalled();
+
+    setItemSpy.mockRestore();
     vi.unstubAllGlobals();
   });
 });

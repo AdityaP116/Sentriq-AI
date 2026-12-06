@@ -6,20 +6,29 @@ import { getTacticLabel } from "@/lib/taxonomy";
 import { ActionCards } from "./ActionCards";
 import { HighlightedText } from "./HighlightedText";
 import { RiskMeter } from "./RiskMeter";
+import { ScoreBreakdownCard } from "./ScoreBreakdownCard";
 import { UrlCard } from "./UrlCard";
 
 export interface ResultViewProps {
   originalText: string;
   result: AnalyzeResponse;
+  familyMode?: boolean;
 }
 
-export function ResultView({ originalText, result }: ResultViewProps) {
+export function ResultView({
+  originalText,
+  result,
+  familyMode = false,
+}: ResultViewProps) {
   const redFlags = result.red_flags ?? [];
   const tactics = result.tactics ?? [];
   const urls = result.urls ?? [];
 
   return (
-    <section aria-label="Analysis result" className="space-y-4">
+    <section
+      aria-label="Analysis result"
+      className={`space-y-4 ${familyMode ? "text-base" : ""}`}
+    >
       {result.degraded ? (
         <Banner variant="warn">{UI_STRINGS.result.degradedBanner}</Banner>
       ) : null}
@@ -73,10 +82,14 @@ export function ResultView({ originalText, result }: ResultViewProps) {
               ))}
             </div>
           ) : null}
+
+          {result.score_breakdown ? (
+            <ScoreBreakdownCard breakdown={result.score_breakdown} />
+          ) : null}
         </div>
 
         {/* Desktop: sticky right rail */}
-        <div className="hidden lg:sticky lg:top-6 lg:col-span-5 lg:block">
+        <div className="hidden lg:sticky lg:top-20 lg:col-span-5 lg:block">
           <ActionCards
             recommendedActions={result.recommended_actions ?? []}
             legitVersion={result.legit_version ?? ""}

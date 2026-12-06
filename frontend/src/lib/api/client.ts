@@ -41,10 +41,12 @@ export interface RequestOptions {
 const DEFAULT_TIMEOUT_MS = 30_000;
 
 function getApiBase(override?: string): string {
-  return (override ?? process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000").replace(
-    /\/+$/,
-    ""
-  );
+  return (
+    override ??
+    process.env.NEXT_PUBLIC_API_BASE ??
+    process.env.NEXT_PUBLIC_API_BASE_URL ??
+    "http://localhost:8000"
+  ).replace(/\/+$/, "");
 }
 
 async function requestJson<T>(

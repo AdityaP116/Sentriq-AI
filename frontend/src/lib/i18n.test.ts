@@ -13,16 +13,11 @@ describe("i18n and OpenAPI contract", () => {
     expect(Object.keys(VERDICT_LABELS).sort()).toEqual([...backendVerdicts].sort());
   });
 
-  it("SUPPORTED_LANGUAGES only exposes en and is a subset of backend output_language enum", () => {
+  it("SUPPORTED_LANGUAGES matches backend output_language enum", () => {
     const backendLangs: string[] =
       spec.components.schemas.AnalyzeRequest.properties.output_language.enum;
     const exposed = SUPPORTED_LANGUAGES.map((l) => l.code);
-    expect(exposed).toEqual(["en"]);
-    for (const code of exposed) {
-      expect(backendLangs).toContain(code);
-    }
+    expect([...exposed].sort()).toEqual([...backendLangs].sort());
     expect(ROADMAP_LANGUAGES).toContain("Hinglish messages (supported as input)");
-    expect(ROADMAP_LANGUAGES).toContain("Hindi (hi)");
-    expect(ROADMAP_LANGUAGES).toContain("Marathi (mr)");
   });
 });
