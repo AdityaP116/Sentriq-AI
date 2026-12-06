@@ -24,6 +24,6 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: ALLOWED_ORIGINS
-        sync: false
+        value: '["https://sentriqai.netlify.app"]'
       - key: GOOGLE_SAFE_BROWSING_KEY
         sync: false

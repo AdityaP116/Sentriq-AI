@@ -5,6 +5,8 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  NEXT_PUBLIC_API_BASE = "https://sentriq-ai-i6lu.onrender.com"
+  NEXT_PUBLIC_SITE_URL = "https://sentriqai.netlify.app"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
