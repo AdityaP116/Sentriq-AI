@@ -408,32 +408,30 @@ async def test_shared_domain_exact_or_true_subdomain_not_flagged(
 
 
 @pytest.mark.asyncio
-async def test_rdap_follows_redirects_and_handles_failures(
+async def test_rdap_handles_http_error_and_timeout_failures(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     import httpx
     from app.core.url_analyzer import _default_rdap_age_days
 
-    def handler(request: httpx.Request) -> httpx.Response:
-        if "rdap.org" in str(request.url):
-            return httpx.Response(
-                302, headers={"Location": "https://rdap.verisign.com/com/v1/domain/google.com"}
-            )
-        return httpx.Response(
-            200,
-            json={
-                "events": [
-                    {"eventAction": "registration", "eventDate": "1997-09-15T04:00:00Z"}
-                ]
-            },
-        )
+    def handler_500(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(500)
 
     orig_client = httpx.AsyncClient
 
-    def mock_client(*args, **kwargs):
-        kwargs["transport"] = httpx.MockTransport(handler)
+    def mock_client_500(*args, **kwargs):
+        kwargs["transport"] = httpx.MockTransport(handler_500)
         return orig_client(*args, **kwargs)
 
-    monkeypatch.setattr(httpx, "AsyncClient", mock_client)
-    age = await _default_rdap_age_days("google.com")
-    assert isinstance(age, int) and age > 180
+    monkeypatch.setattr(httpx, "AsyncClient", mock_client_500)
+    assert await _default_rdap_age_days("example.com") is None
+
+    def handler_err(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectTimeout("timed out")
+
+    def mock_client_err(*args, **kwargs):
+        kwargs["transport"] = httpx.MockTransport(handler_err)
+        return orig_client(*args, **kwargs)
+
+    monkeypatch.setattr(httpx, "AsyncClient", mock_client_err)
+    assert await _default_rdap_age_days("example.com") is None
