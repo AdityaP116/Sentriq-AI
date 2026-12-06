@@ -133,8 +133,29 @@ async def main(verbose: bool = False) -> int:
     return 1 if failures else 0
 
 
+def _list_generate_content_models() -> int:
+    if not settings.gemini_api_key:
+        print("[SKIPPED] GEMINI_API_KEY not set")
+        return 0
+    from google import genai
+
+    client = genai.Client(api_key=settings.gemini_api_key)
+    for m in client.models.list():
+        actions = getattr(m, "supported_actions", None) or []
+        if not actions or "generateContent" in actions:
+            print(m.name)
+    return 0
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Live smoke test for AI Scam Shield")
     parser.add_argument("--verbose", action="store_true", help="Print stage diagnostics")
+    parser.add_argument(
+        "--list-models",
+        action="store_true",
+        help="List Gemini models supporting generateContent",
+    )
     args = parser.parse_args()
+    if args.list_models:
+        raise SystemExit(_list_generate_content_models())
     raise SystemExit(asyncio.run(main(verbose=args.verbose)))

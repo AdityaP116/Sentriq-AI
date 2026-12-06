@@ -86,6 +86,14 @@ def _format_safe_reason(code: str, exc: Exception | None = None, api_key: str = 
     return f"{code}:{type(exc).__name__}:{msg}" if msg else f"{code}:{type(exc).__name__}"
 
 
+def _is_not_found_error(exc: Exception) -> bool:
+    code = getattr(exc, "status_code", None) or getattr(exc, "code", None)
+    if code == 404:
+        return True
+    msg = str(exc).upper()
+    return "404" in msg and "NOT_FOUND" in msg
+
+
 def _classify_exception(exc: Exception, api_key: str = "") -> str:
     if isinstance(exc, asyncio.TimeoutError):
         return _format_safe_reason("timeout", exc, api_key)
@@ -97,6 +105,8 @@ def _classify_exception(exc: Exception, api_key: str = "") -> str:
             if err.get("type") == "json_invalid":
                 return _format_safe_reason("invalid_json", exc, api_key)
         return _format_safe_reason("schema_violation", exc, api_key)
+    if _is_not_found_error(exc):
+        return _format_safe_reason("http_status:404", exc, api_key)
     if hasattr(exc, "status_code") or hasattr(exc, "code"):
         return _format_safe_reason("http_status", exc, api_key)
     return _format_safe_reason("api_error", exc, api_key)
@@ -169,15 +179,25 @@ async def analyze_with_llm(
     *,
     api_key: str | None = None,
     model: str | None = None,
+    fallback_models: str | None = None,
     breaker: CircuitBreaker | None = None,
     call_fn: Callable[[str, str, str], Any] | None = None,
 ) -> tuple[LLMResult | None, bool]:
-    """Run LLM reasoning with timeout, retry, circuit breaker, and degraded fallback.
+    """Run LLM reasoning with timeout, retry, 404 model fallback, and circuit breaker.
 
     Returns (LLMResult | None, degraded).
     """
     resolved_key = settings.gemini_api_key if api_key is None else api_key
     resolved_model = settings.gemini_model if model is None else model
+    raw_fallbacks = (
+        settings.gemini_fallback_models if fallback_models is None else fallback_models
+    )
+    candidate_models = list(
+        dict.fromkeys(
+            [resolved_model]
+            + [m.strip() for m in raw_fallbacks.split(",") if m.strip()]
+        )
+    )
     active_breaker = breaker or _default_breaker
 
     if not resolved_key:
@@ -189,7 +209,6 @@ async def analyze_with_llm(
         logging.warning("LLM skipped: circuit_open (model=%s)", resolved_model)
         return None, True
 
-    logging.info("Calling Gemini model=%s", resolved_model)
     prompt = build_prompt(
         normalized_text=normalized_text,
         rule_hits=rule_hits,
@@ -199,27 +218,37 @@ async def analyze_with_llm(
     invoker = call_fn or _default_gemini_call
     last_reason = "api_error"
 
-    for _ in range(_MAX_ATTEMPTS):
-        try:
-            if inspect.iscoroutinefunction(invoker):
-                raw = await asyncio.wait_for(
-                    invoker(prompt, resolved_model, resolved_key),
-                    timeout=_TIMEOUT_SECONDS,
-                )
-            else:
-                raw = await asyncio.wait_for(
-                    asyncio.to_thread(invoker, prompt, resolved_model, resolved_key),
-                    timeout=_TIMEOUT_SECONDS,
-                )
-            result = parse_llm_json(raw)
-            active_breaker.record_success()
-            _LAST_DEGRADED_REASON.set(None)
-            return result, False
-        except Exception as exc:
-            last_reason = _classify_exception(exc, resolved_key)
+    for candidate in candidate_models:
+        logging.info("Calling Gemini model=%s", candidate)
+        hit_404 = False
+        for _ in range(_MAX_ATTEMPTS):
+            try:
+                if inspect.iscoroutinefunction(invoker):
+                    raw = await asyncio.wait_for(
+                        invoker(prompt, candidate, resolved_key),
+                        timeout=_TIMEOUT_SECONDS,
+                    )
+                else:
+                    raw = await asyncio.wait_for(
+                        asyncio.to_thread(invoker, prompt, candidate, resolved_key),
+                        timeout=_TIMEOUT_SECONDS,
+                    )
+                result = parse_llm_json(raw)
+                active_breaker.record_success()
+                _LAST_DEGRADED_REASON.set(None)
+                logging.info("Gemini succeeded with model=%s", candidate)
+                return result, False
+            except Exception as exc:
+                last_reason = _classify_exception(exc, resolved_key)
+                if _is_not_found_error(exc):
+                    hit_404 = True
+                    break
+                continue
+        if hit_404:
             continue
+        break
 
     active_breaker.record_failure()
     _LAST_DEGRADED_REASON.set(last_reason)
-    logging.warning("LLM degraded (model=%s): %s", resolved_model, last_reason)
+    logging.warning("LLM degraded (models=%s): %s", candidate_models, last_reason)
     return None, True

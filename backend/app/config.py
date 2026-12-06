@@ -27,7 +27,8 @@ class Settings(BaseSettings):
 
     product_name: str = "AI Scam Shield"
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.8-flash"
+    gemini_fallback_models: str = ""
     google_safe_browsing_key: str = ""
     virustotal_key: str = ""
     rdap_base_url: str = "https://rdap.org/domain"

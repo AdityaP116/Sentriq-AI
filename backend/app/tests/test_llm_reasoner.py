@@ -241,3 +241,74 @@ async def test_degraded_reasons_recorded_for_each_failure_mode(
     breaker.record_failure()
     await analyze_with_llm("Test", [], api_key="secret-key", breaker=breaker)
     assert get_last_degraded_reason() == "circuit_open"
+
+
+@pytest.mark.asyncio
+async def test_404_primary_falls_back_without_counting_breaker_failure() -> None:
+    class NotFoundErr(Exception):
+        status_code = 404
+
+    called_models: list[str] = []
+
+    def fallback_call(prompt: str, model: str, key: str) -> str:
+        called_models.append(model)
+        if model == "primary-404":
+            raise NotFoundErr("404 NOT_FOUND")
+        return _sample_llm_json()
+
+    breaker = CircuitBreaker(failure_threshold=3, open_seconds=60.0)
+    res, degraded = await analyze_with_llm(
+        "Test",
+        [],
+        api_key="k",
+        model="primary-404",
+        fallback_models="fallback-ok",
+        breaker=breaker,
+        call_fn=fallback_call,
+    )
+    assert degraded is False
+    assert res is not None
+    assert called_models == ["primary-404", "fallback-ok"]
+    assert breaker.consecutive_failures == 0
+
+
+@pytest.mark.asyncio
+async def test_404_all_models_degrades_with_http_status_404() -> None:
+    class NotFoundErr(Exception):
+        status_code = 404
+
+    def all_404(prompt: str, model: str, key: str) -> str:
+        raise NotFoundErr("404 NOT_FOUND")
+
+    breaker = CircuitBreaker(failure_threshold=3, open_seconds=60.0)
+    res, degraded = await analyze_with_llm(
+        "Test",
+        [],
+        api_key="k",
+        model="m1",
+        fallback_models="m2",
+        breaker=breaker,
+        call_fn=all_404,
+    )
+    assert res is None
+    assert degraded is True
+    assert (get_last_degraded_reason() or "").startswith("http_status:404:")
+    assert breaker.consecutive_failures == 1
+
+
+@pytest.mark.asyncio
+async def test_model_name_read_from_config(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "gemini_model", "gemini-from-config")
+    seen: list[str] = []
+
+    def capture(prompt: str, model: str, key: str) -> str:
+        seen.append(model)
+        return _sample_llm_json()
+
+    res, degraded = await analyze_with_llm(
+        "Test", [], api_key="k", breaker=CircuitBreaker(), call_fn=capture
+    )
+    assert degraded is False
+    assert seen == ["gemini-from-config"]
