@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { AnalyzeInput, type InputTab } from "@/components/home/AnalyzeInput";
+import { DemoPlayer } from "@/components/home/DemoPlayer";
 import { SampleList, type DemoSample } from "@/components/home/SampleList";
 import { WhySection } from "@/components/home/WhySection";
 import { AppShell } from "@/components/layout/AppShell";
@@ -85,63 +86,68 @@ export default function HomePage() {
         <HealthGate onEnterDemoMode={() => setDemoNotice(true)} />
 
         {demoNotice ? (
-          <Banner variant="info">
-            Recorded demo mode will be wired in Part D. Retry connection when backend is up.
-          </Banner>
-        ) : null}
+          <DemoPlayer onExit={() => setDemoNotice(false)} />
+        ) : (
+          <>
+            <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+              <div className="space-y-4 lg:col-span-7">
+                <AnalyzeInput
+                  activeTab={activeTab}
+                  onTabChange={setActiveTab}
+                  value={content}
+                  onChange={setContent}
+                  loading={loading}
+                  onSubmit={(tab, text) => void runAnalysis(tab, text)}
+                  onCancel={handleCancel}
+                />
 
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-          <div className="space-y-4 lg:col-span-7">
-            <AnalyzeInput
-              activeTab={activeTab}
-              onTabChange={setActiveTab}
-              value={content}
-              onChange={setContent}
-              loading={loading}
-              onSubmit={(tab, text) => void runAnalysis(tab, text)}
-              onCancel={handleCancel}
-            />
+                {errorMsg ? (
+                  <Banner
+                    variant="danger"
+                    action={
+                      lastRequest ? (
+                        <Button
+                          variant="secondary"
+                          onClick={() => void runAnalysis(lastRequest.tab, lastRequest.text)}
+                        >
+                          {UI_STRINGS.result.retryButton}
+                        </Button>
+                      ) : null
+                    }
+                  >
+                    {errorMsg}
+                  </Banner>
+                ) : null}
+              </div>
 
-            {errorMsg ? (
-              <Banner
-                variant="danger"
-                action={
-                  lastRequest ? (
-                    <Button
-                      variant="secondary"
-                      onClick={() => void runAnalysis(lastRequest.tab, lastRequest.text)}
-                    >
-                      {UI_STRINGS.result.retryButton}
-                    </Button>
-                  ) : null
-                }
-              >
-                {errorMsg}
-              </Banner>
-            ) : null}
-          </div>
-
-          <div className="lg:col-span-5">
-            <SampleList
-              onSelectSample={handleSelectSample}
-              disabled={loading}
-            />
-          </div>
-        </div>
-
-        {loading ? (
-          <Card aria-label="Loading analysis">
-            <div className="space-y-3">
-              <Skeleton className="h-6 w-40" />
-              <Skeleton className="h-3 w-full" />
-              <Skeleton className="h-20 w-full" />
+              <div className="space-y-3 lg:col-span-5">
+                <SampleList
+                  onSelectSample={handleSelectSample}
+                  disabled={loading}
+                />
+                <div className="flex justify-end">
+                  <Button variant="ghost" onClick={() => setDemoNotice(true)}>
+                    Open recorded demo
+                  </Button>
+                </div>
+              </div>
             </div>
-          </Card>
-        ) : null}
 
-        {result ? (
-          <ResultView originalText={submittedText} result={result} />
-        ) : null}
+            {loading ? (
+              <Card aria-label="Loading analysis">
+                <div className="space-y-3">
+                  <Skeleton className="h-6 w-40" />
+                  <Skeleton className="h-3 w-full" />
+                  <Skeleton className="h-20 w-full" />
+                </div>
+              </Card>
+            ) : null}
+
+            {result ? (
+              <ResultView originalText={submittedText} result={result} />
+            ) : null}
+          </>
+        )}
 
         <WhySection />
       </div>
