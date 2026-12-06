@@ -145,6 +145,7 @@ def test_settings_production_validation() -> None:
         "http://localhost:3000",
     ]
 
+
     # Rejects wildcard origin
     with pytest.raises(ValidationError):
         Settings(_env_file=None, allowed_origins=["*"])
@@ -165,6 +166,25 @@ def test_settings_production_validation() -> None:
     # Rejects empty gemini_model when gemini_api_key is set
     with pytest.raises(ValidationError):
         Settings(_env_file=None, gemini_api_key="test-key", gemini_model="")
+
+
+def test_settings_env_var_allowed_origins_csv_and_json(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.config import Settings
+
+    monkeypatch.setenv("ALLOWED_ORIGINS", "https://sentriqai.netlify.app")
+    s_csv = Settings(_env_file=None)
+    assert s_csv.allowed_origins == ["https://sentriqai.netlify.app"]
+
+    monkeypatch.setenv(
+        "ALLOWED_ORIGINS", '["https://sentriqai.netlify.app", "http://localhost:3000"]'
+    )
+    s_json = Settings(_env_file=None)
+    assert s_json.allowed_origins == [
+        "https://sentriqai.netlify.app",
+        "http://localhost:3000",
+    ]
 
 
 def test_health_reports_configured_and_degraded_no_key(

@@ -1,8 +1,9 @@
 from pathlib import Path
-from typing import Any
+import json
+from typing import Annotated, Any
 
 from pydantic import Field, field_validator, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 _ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
 
@@ -35,7 +36,7 @@ class Settings(BaseSettings):
     virustotal_key: str = ""
     rdap_base_url: str = "https://rdap.org/domain"
     database_url: str = "sqlite:///./scamshield.db"
-    allowed_origins: list[str] = Field(
+    allowed_origins: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"]
     )
     rate_limit_per_min: int = 30
@@ -55,7 +56,7 @@ class Settings(BaseSettings):
             if not stripped:
                 return []
             if stripped.startswith("["):
-                return v
+                return json.loads(stripped)
             return [item.strip() for item in stripped.split(",") if item.strip()]
         return v
 
