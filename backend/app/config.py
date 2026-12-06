@@ -25,7 +25,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    product_name: str = "AI Scam Shield"
+    product_name: str = "Sentriq-AI"
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.8-flash"
     gemini_fallback_models: str = ""

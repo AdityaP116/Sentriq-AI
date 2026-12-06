@@ -122,16 +122,25 @@ export async function checkHealth(options?: RequestOptions): Promise<HealthRespo
   );
 }
 
+export type AnalyzeRequestInput = Pick<AnalyzeRequest, "content"> &
+  Partial<Pick<AnalyzeRequest, "input_type" | "output_language" | "family_mode">>;
+
 export async function analyzeContent(
-  payload: AnalyzeRequest,
+  payload: AnalyzeRequestInput,
   options?: RequestOptions
 ): Promise<AnalyzeResponse> {
+  const body: AnalyzeRequest = {
+    input_type: payload.input_type ?? "text",
+    content: payload.content,
+    output_language: payload.output_language ?? "en",
+    family_mode: payload.family_mode ?? false,
+  };
   const data = await requestJson<AnalyzeResponse>(
     "/api/v1/analyze",
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(body),
     },
     options
   );

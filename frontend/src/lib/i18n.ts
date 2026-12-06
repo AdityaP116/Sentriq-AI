@@ -22,7 +22,7 @@ export const VERDICT_LABELS: Record<VerdictKey, string> = {
 };
 
 export const UI_STRINGS = {
-  brandName: "AI Scam Shield",
+  brandName: "Sentriq-AI",
   languageLabel: "Output language",
   roadmapLanguagesLabel: "Roadmap languages",
   footerNotice: "We never open links on your device. Never share OTPs.",

@@ -15,7 +15,7 @@ export default function HomePage() {
       <div className="space-y-4">
         <HealthGate onEnterDemoMode={() => setDemoNotice(true)} />
         <Card>
-          <h1 className="text-xl font-bold text-fg">AI Scam Shield</h1>
+          <h1 className="text-xl font-bold text-fg">Sentriq-AI</h1>
           <p className="mt-1 text-sm text-fg-muted">
             {demoNotice
               ? "Recorded demo mode selected."

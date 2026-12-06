@@ -17,7 +17,7 @@ const devanagari = Noto_Sans_Devanagari({
 });
 
 export const metadata: Metadata = {
-  title: "AI Scam Shield",
+  title: "Sentriq-AI",
   description: "Detect, explain, and prevent digital scams.",
 };
 
