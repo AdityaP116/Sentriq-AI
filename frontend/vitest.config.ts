@@ -8,6 +8,8 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
     globals: true,
+    include: ["src/**/*.test.{ts,tsx}"],
+    fileParallelism: false,
   },
   resolve: {
     alias: {

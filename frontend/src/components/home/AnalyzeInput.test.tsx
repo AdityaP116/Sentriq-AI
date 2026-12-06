@@ -120,6 +120,17 @@ describe("AnalyzeInput", () => {
     expect(onSubmit).toHaveBeenCalledWith("url", "hdfc-kyc.xyz");
   });
 
+  it("submits Message tab with Ctrl+Enter", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(<Harness onSubmit={onSubmit} />);
+
+    const textarea = screen.getByRole("textbox");
+    await user.type(textarea, "Urgent KYC update");
+    await user.keyboard("{Control>}{Enter}{/Control}");
+    expect(onSubmit).toHaveBeenCalledWith("text", "Urgent KYC update");
+  });
+
   it("disables submit during loading, shows slow note, and calls onCancel", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
