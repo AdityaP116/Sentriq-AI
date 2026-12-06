@@ -38,6 +38,7 @@ class Settings(BaseSettings):
         default_factory=lambda: {"rules": 0.30, "url": 0.25, "llm": 0.30, "ml": 0.15}
     )
     store_raw_input: bool = False
+    app_debug: bool = False
 
 
 settings = Settings()

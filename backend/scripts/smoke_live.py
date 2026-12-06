@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app.config import settings
 from app.core.fusion import fuse
 from app.core.input_handler import normalize_input
-from app.core.llm_reasoner import analyze_with_llm
+from app.core.llm_reasoner import analyze_with_llm, get_last_degraded_reason
 from app.core.rules import compute_rules_score, evaluate_rules
 from app.core.span_validation import validate_llm_flags
 from app.core.ssrf_guard import SSRFError, safe_tls_check, validate_and_pin
@@ -40,7 +40,8 @@ async def main(verbose: bool = False) -> int:
         hits = evaluate_rules(norm.normalized)
         res, degraded = await analyze_with_llm(norm.normalized, hits)
         if degraded or res is None:
-            report("gemini_live", "FAIL", f"degraded={degraded}")
+            vlog(f"gemini model={settings.gemini_model}, reason={get_last_degraded_reason()}")
+            report("gemini_live", "FAIL", f"degraded={degraded}, reason={get_last_degraded_reason()}")
         else:
             validated = validate_llm_flags(res.red_flags, norm)
             all_verbatim = all(f.text in norm.original for f in validated)

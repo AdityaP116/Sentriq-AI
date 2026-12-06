@@ -105,6 +105,7 @@ class AnalyzeResponse(BaseModel):
 
     analysis_id: str
     degraded: bool = False
+    degraded_reason: str | None = None
     input_language: str = "en"
     risk_score: int = Field(ge=0, le=100)
     verdict: Verdict

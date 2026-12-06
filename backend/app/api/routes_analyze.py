@@ -8,7 +8,7 @@ from app.config import settings
 from app.core.extractor import extract_entities
 from app.core.fusion import fuse
 from app.core.input_handler import normalize_input
-from app.core.llm_reasoner import analyze_with_llm
+from app.core.llm_reasoner import analyze_with_llm, get_last_degraded_reason
 from app.core.response_builder import build_response
 from app.core.rules import compute_rules_score, evaluate_rules
 from app.core.span_validation import validate_llm_flags
@@ -132,6 +132,7 @@ async def analyze(request: AnalyzeRequest) -> AnalyzeResponse:
         llm_flags=llm_flags,
         llm_result=llm_result,
         degraded=degraded,
+        degraded_reason=get_last_degraded_reason() if (degraded and settings.app_debug) else None,
         rule_tactics=[h.tactic for h in rule_hits],
         urls=url_analyses,
         output_language=request.output_language,

@@ -1,5 +1,8 @@
 import asyncio
+import contextvars
+import inspect
 import json
+import logging
 import re
 import time
 from typing import Any, Callable
@@ -62,6 +65,41 @@ class CircuitBreaker:
 
 
 _default_breaker = CircuitBreaker()
+_LAST_DEGRADED_REASON: contextvars.ContextVar[str | None] = contextvars.ContextVar(
+    "last_degraded_reason", default=None
+)
+
+
+def get_last_degraded_reason() -> str | None:
+    """Return the safe degraded reason from the most recent analyze_with_llm call."""
+    return _LAST_DEGRADED_REASON.get()
+
+
+def _format_safe_reason(code: str, exc: Exception | None = None, api_key: str = "") -> str:
+    if exc is None:
+        return code
+    msg = str(exc).replace("\n", " ").strip()
+    if api_key:
+        msg = msg.replace(api_key, "[REDACTED]")
+    if len(msg) > 120:
+        msg = msg[:117] + "..."
+    return f"{code}:{type(exc).__name__}:{msg}" if msg else f"{code}:{type(exc).__name__}"
+
+
+def _classify_exception(exc: Exception, api_key: str = "") -> str:
+    if isinstance(exc, asyncio.TimeoutError):
+        return _format_safe_reason("timeout", exc, api_key)
+    if isinstance(exc, json.JSONDecodeError):
+        return _format_safe_reason("invalid_json", exc, api_key)
+    if isinstance(exc, ValidationError):
+        # Pydantic wraps invalid JSON inside ValidationError(json_invalid)
+        for err in exc.errors():
+            if err.get("type") == "json_invalid":
+                return _format_safe_reason("invalid_json", exc, api_key)
+        return _format_safe_reason("schema_violation", exc, api_key)
+    if hasattr(exc, "status_code") or hasattr(exc, "code"):
+        return _format_safe_reason("http_status", exc, api_key)
+    return _format_safe_reason("api_error", exc, api_key)
 
 
 def build_prompt(
@@ -142,9 +180,16 @@ async def analyze_with_llm(
     resolved_model = settings.gemini_model if model is None else model
     active_breaker = breaker or _default_breaker
 
-    if not resolved_key or not active_breaker.allow_request():
+    if not resolved_key:
+        _LAST_DEGRADED_REASON.set("no_key")
         return None, True
 
+    if not active_breaker.allow_request():
+        _LAST_DEGRADED_REASON.set("circuit_open")
+        logging.warning("LLM skipped: circuit_open (model=%s)", resolved_model)
+        return None, True
+
+    logging.info("Calling Gemini model=%s", resolved_model)
     prompt = build_prompt(
         normalized_text=normalized_text,
         rule_hits=rule_hits,
@@ -152,10 +197,11 @@ async def analyze_with_llm(
         output_language=output_language,
     )
     invoker = call_fn or _default_gemini_call
+    last_reason = "api_error"
 
     for _ in range(_MAX_ATTEMPTS):
         try:
-            if asyncio.iscoroutinefunction(invoker):
+            if inspect.iscoroutinefunction(invoker):
                 raw = await asyncio.wait_for(
                     invoker(prompt, resolved_model, resolved_key),
                     timeout=_TIMEOUT_SECONDS,
@@ -167,9 +213,13 @@ async def analyze_with_llm(
                 )
             result = parse_llm_json(raw)
             active_breaker.record_success()
+            _LAST_DEGRADED_REASON.set(None)
             return result, False
-        except Exception:
+        except Exception as exc:
+            last_reason = _classify_exception(exc, resolved_key)
             continue
 
     active_breaker.record_failure()
+    _LAST_DEGRADED_REASON.set(last_reason)
+    logging.warning("LLM degraded (model=%s): %s", resolved_model, last_reason)
     return None, True

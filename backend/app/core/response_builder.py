@@ -43,6 +43,7 @@ def build_response(
     degraded: bool,
     rule_tactics: list[Tactic],
     urls: list[UrlAnalysis] | None = None,
+    degraded_reason: str | None = None,
     output_language: str = "en",
 ) -> AnalyzeResponse:
     """Assemble the final AnalyzeResponse (FR-EG-1)."""
@@ -80,6 +81,7 @@ def build_response(
     return AnalyzeResponse(
         analysis_id=str(uuid.uuid4()),
         degraded=degraded,
+        degraded_reason=degraded_reason,
         input_language="en",
         risk_score=fusion_result.final_score,
         verdict=fusion_result.verdict,

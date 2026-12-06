@@ -3,7 +3,12 @@ import json
 
 import pytest
 
-from app.core.llm_reasoner import CircuitBreaker, analyze_with_llm, parse_llm_json
+from app.core.llm_reasoner import (
+    CircuitBreaker,
+    analyze_with_llm,
+    get_last_degraded_reason,
+    parse_llm_json,
+)
 from app.models.schemas import LLMResult
 
 
@@ -170,3 +175,69 @@ async def test_circuit_breaker_opens_after_3_failures_and_recovers_after_60s() -
     assert degraded is False
     assert res is not None
     assert calls[0] == 7
+
+
+@pytest.mark.asyncio
+async def test_degraded_reasons_recorded_for_each_failure_mode(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # 1. no_key
+    await analyze_with_llm("Test", [], api_key="")
+    assert get_last_degraded_reason() == "no_key"
+
+    # 2. invalid_json
+    await analyze_with_llm(
+        "Test", [], api_key="secret-key", breaker=CircuitBreaker(), call_fn=lambda p, m, k: "not json"
+    )
+    assert (get_last_degraded_reason() or "").startswith("invalid_json:")
+
+    # 3. schema_violation
+    await analyze_with_llm(
+        "Test",
+        [],
+        api_key="secret-key",
+        breaker=CircuitBreaker(),
+        call_fn=lambda p, m, k: json.dumps({"risk_score": 999}),
+    )
+    assert (get_last_degraded_reason() or "").startswith("schema_violation:")
+
+    # 4. http_status
+    class HttpErr(Exception):
+        status_code = 429
+
+    def raise_http(p: str, m: str, k: str) -> str:
+        raise HttpErr("rate limited with secret-key")
+
+    await analyze_with_llm(
+        "Test", [], api_key="secret-key", breaker=CircuitBreaker(), call_fn=raise_http
+    )
+    reason = get_last_degraded_reason() or ""
+    assert reason.startswith("http_status:HttpErr:")
+    assert "secret-key" not in reason
+
+    # 5. api_error
+    def raise_api(p: str, m: str, k: str) -> str:
+        raise RuntimeError("boom")
+
+    await analyze_with_llm(
+        "Test", [], api_key="secret-key", breaker=CircuitBreaker(), call_fn=raise_api
+    )
+    assert (get_last_degraded_reason() or "").startswith("api_error:RuntimeError:")
+
+    # 6. timeout
+    monkeypatch.setattr("app.core.llm_reasoner._TIMEOUT_SECONDS", 0.01)
+
+    async def slow(p: str, m: str, k: str) -> str:
+        await asyncio.sleep(0.2)
+        return _sample_llm_json()
+
+    await analyze_with_llm(
+        "Test", [], api_key="secret-key", breaker=CircuitBreaker(), call_fn=slow
+    )
+    assert (get_last_degraded_reason() or "").startswith("timeout:")
+
+    # 7. circuit_open
+    breaker = CircuitBreaker(failure_threshold=1, open_seconds=60.0)
+    breaker.record_failure()
+    await analyze_with_llm("Test", [], api_key="secret-key", breaker=breaker)
+    assert get_last_degraded_reason() == "circuit_open"
