@@ -180,6 +180,7 @@ async def analyze_with_llm(
     api_key: str | None = None,
     model: str | None = None,
     fallback_models: str | None = None,
+    timeout_seconds: float | None = None,
     breaker: CircuitBreaker | None = None,
     call_fn: Callable[[str, str, str], Any] | None = None,
 ) -> tuple[LLMResult | None, bool]:
@@ -204,6 +205,12 @@ async def analyze_with_llm(
         _LAST_DEGRADED_REASON.set("no_key")
         return None, True
 
+    effective_timeout = _TIMEOUT_SECONDS if timeout_seconds is None else timeout_seconds
+    if effective_timeout <= 0:
+        _LAST_DEGRADED_REASON.set("budget_exhausted")
+        logging.warning("LLM skipped: budget_exhausted (model=%s)", resolved_model)
+        return None, True
+
     if not active_breaker.allow_request():
         _LAST_DEGRADED_REASON.set("circuit_open")
         logging.warning("LLM skipped: circuit_open (model=%s)", resolved_model)
@@ -221,17 +228,18 @@ async def analyze_with_llm(
     for candidate in candidate_models:
         logging.info("Calling Gemini model=%s", candidate)
         hit_404 = False
+        hit_timeout = False
         for _ in range(_MAX_ATTEMPTS):
             try:
                 if inspect.iscoroutinefunction(invoker):
                     raw = await asyncio.wait_for(
                         invoker(prompt, candidate, resolved_key),
-                        timeout=_TIMEOUT_SECONDS,
+                        timeout=effective_timeout,
                     )
                 else:
                     raw = await asyncio.wait_for(
                         asyncio.to_thread(invoker, prompt, candidate, resolved_key),
-                        timeout=_TIMEOUT_SECONDS,
+                        timeout=effective_timeout,
                     )
                 result = parse_llm_json(raw)
                 active_breaker.record_success()
@@ -240,10 +248,15 @@ async def analyze_with_llm(
                 return result, False
             except Exception as exc:
                 last_reason = _classify_exception(exc, resolved_key)
+                if isinstance(exc, asyncio.TimeoutError):
+                    hit_timeout = True
+                    break
                 if _is_not_found_error(exc):
                     hit_404 = True
                     break
                 continue
+        if hit_timeout:
+            break
         if hit_404:
             continue
         break

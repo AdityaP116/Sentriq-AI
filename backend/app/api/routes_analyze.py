@@ -1,6 +1,8 @@
 import asyncio
 import json
+import time
 from pathlib import Path
+from typing import Callable
 
 from fastapi import APIRouter
 
@@ -20,6 +22,8 @@ router = APIRouter()
 _SAMPLES_PATH = Path(__file__).resolve().parent.parent / "data" / "samples.json"
 _MAX_URLS_PER_REQUEST = 5
 _OVERALL_URL_TIMEOUT_SECONDS = 12.0
+_LLM_CAP_SECONDS = 12.0
+_clock: Callable[[], float] = time.monotonic
 
 
 @router.get("/health", response_model=HealthResponse)
@@ -44,6 +48,7 @@ async def get_samples() -> list[dict]:
 @router.post("/analyze", response_model=AnalyzeResponse)
 async def analyze(request: AnalyzeRequest) -> AnalyzeResponse:
     """Run normalize -> extract -> rules + url_analyzer -> LLM -> fusion -> response."""
+    deadline = _clock() + settings.analyze_deadline_seconds
     norm = normalize_input(request.content)
 
     if request.input_type == "url":
@@ -76,15 +81,15 @@ async def analyze(request: AnalyzeRequest) -> AnalyzeResponse:
 
     url_results: list[UrlAnalysisResult] = []
     if target_urls:
-        try:
-            url_results = list(
-                await asyncio.wait_for(
-                    asyncio.gather(*(analyze_url(u) for u in target_urls)),
-                    timeout=_OVERALL_URL_TIMEOUT_SECONDS,
-                )
-            )
-        except asyncio.TimeoutError:
-            url_results = []
+        url_budget = max(0.0, min(_OVERALL_URL_TIMEOUT_SECONDS, deadline - _clock()))
+        if url_budget > 0:
+            tasks = [asyncio.create_task(analyze_url(u)) for u in target_urls]
+            done, pending = await asyncio.wait(tasks, timeout=url_budget)
+            for p in pending:
+                p.cancel()
+            for d in done:
+                if not d.cancelled() and d.exception() is None:
+                    url_results.append(d.result())
 
     url_analyses = [r.analysis for r in url_results]
     url_score: float | None = (
@@ -102,12 +107,19 @@ async def analyze(request: AnalyzeRequest) -> AnalyzeResponse:
             if ov not in active_overrides:
                 active_overrides.append(ov)
 
-    llm_result, degraded = await analyze_with_llm(
-        normalized_text=norm.normalized,
-        rule_hits=rule_hits,
-        url_findings=url_findings_dicts,
-        output_language=request.output_language,
-    )
+    remaining_for_llm = deadline - _clock()
+    if remaining_for_llm <= 0:
+        llm_result, degraded = None, True
+        degraded_reason = "budget_exhausted"
+    else:
+        llm_result, degraded = await analyze_with_llm(
+            normalized_text=norm.normalized,
+            rule_hits=rule_hits,
+            url_findings=url_findings_dicts,
+            output_language=request.output_language,
+            timeout_seconds=min(_LLM_CAP_SECONDS, remaining_for_llm),
+        )
+        degraded_reason = get_last_degraded_reason()
 
     llm_flags = (
         validate_llm_flags(llm_result.red_flags, norm)
@@ -132,7 +144,7 @@ async def analyze(request: AnalyzeRequest) -> AnalyzeResponse:
         llm_flags=llm_flags,
         llm_result=llm_result,
         degraded=degraded,
-        degraded_reason=get_last_degraded_reason() if (degraded and settings.app_debug) else None,
+        degraded_reason=degraded_reason if (degraded and settings.app_debug) else None,
         rule_tactics=[h.tactic for h in rule_hits],
         urls=url_analyses,
         output_language=request.output_language,

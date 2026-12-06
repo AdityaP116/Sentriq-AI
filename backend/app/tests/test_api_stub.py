@@ -171,3 +171,71 @@ def test_no_hardcoded_verdict_strings_in_core_modules() -> None:
         src = (core_dir / fname).read_text(encoding="utf-8")
         for literal in ('"likely_safe"', '"suspicious"', '"high_risk"'):
             assert literal not in src, f"{literal} hard-coded in {fname}"
+
+
+def test_analyze_deadline_skips_llm_and_keeps_partial_urls(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import asyncio
+    from app.core.rate_limiter import default_rate_limiter
+    from app.core.url_analyzer import UrlAnalysisResult
+    from app.models.schemas import UrlAnalysis, UrlParts
+
+    default_rate_limiter.reset()
+    ticks = [0.0]
+
+    def fake_clock() -> float:
+        return ticks[0]
+
+    async def fake_analyze_url(u: str, **kwargs):
+        if "slow" in u:
+            await asyncio.sleep(1.0)
+        return UrlAnalysisResult(
+            analysis=UrlAnalysis(
+                original=u,
+                normalized=u,
+                parts=UrlParts(domain="fast", tld="com"),
+                findings=[],
+                reputation={},
+            ),
+            score=10.0,
+            overrides=[],
+        )
+
+    llm_called = [False]
+
+    async def fake_llm(*args, **kwargs):
+        llm_called[0] = True
+        return None, True
+
+    monkeypatch.setattr("app.api.routes_analyze._clock", fake_clock)
+    monkeypatch.setattr("app.api.routes_analyze._OVERALL_URL_TIMEOUT_SECONDS", 0.05)
+    monkeypatch.setattr("app.config.settings.analyze_deadline_seconds", 0.05)
+    monkeypatch.setattr("app.config.settings.app_debug", True)
+    monkeypatch.setattr("app.api.routes_analyze.analyze_url", fake_analyze_url)
+    monkeypatch.setattr("app.api.routes_analyze.analyze_with_llm", fake_llm)
+
+    # Advance fake clock after URL phase by wrapping asyncio.wait
+    orig_wait = asyncio.wait
+
+    async def wait_and_advance(tasks, timeout=None):
+        res = await orig_wait(tasks, timeout=timeout)
+        ticks[0] += 0.10  # exhaust the 0.05s deadline
+        return res
+
+    monkeypatch.setattr("app.api.routes_analyze.asyncio.wait", wait_and_advance)
+
+    resp = client.post(
+        "/api/v1/analyze",
+        json={
+            "input_type": "text",
+            "content": "Check https://fast.com and https://slow.com",
+        },
+    )
+    assert resp.status_code == 200
+    parsed = AnalyzeResponse(**resp.json())
+    assert parsed.degraded is True
+    assert parsed.degraded_reason == "budget_exhausted"
+    assert llm_called[0] is False
+    assert len(parsed.urls) == 1
+    assert parsed.urls[0].original == "https://fast.com"

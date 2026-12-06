@@ -312,3 +312,25 @@ async def test_model_name_read_from_config(monkeypatch: pytest.MonkeyPatch) -> N
     )
     assert degraded is False
     assert seen == ["gemini-from-config"]
+
+
+@pytest.mark.asyncio
+async def test_timeout_does_not_retry(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = [0]
+
+    async def slow_once(prompt: str, model: str, key: str) -> str:
+        calls[0] += 1
+        await asyncio.sleep(0.2)
+        return _sample_llm_json()
+
+    res, degraded = await analyze_with_llm(
+        "Test",
+        [],
+        api_key="k",
+        timeout_seconds=0.01,
+        breaker=CircuitBreaker(),
+        call_fn=slow_once,
+    )
+    assert res is None
+    assert degraded is True
+    assert calls[0] == 1

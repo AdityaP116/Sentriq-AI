@@ -1,13 +1,13 @@
-export type SupportedLanguage = "en" | "hi" | "mr";
+export type SupportedLanguage = "en";
 
 export const SUPPORTED_LANGUAGES: readonly { code: SupportedLanguage; label: string }[] = [
   { code: "en", label: "English" },
-  { code: "hi", label: "हिन्दी (Hindi)" },
-  { code: "mr", label: "मराठी (Marathi)" },
 ] as const;
 
 export const ROADMAP_LANGUAGES: readonly string[] = [
-  "Hinglish UI",
+  "Hinglish messages (supported as input)",
+  "Hindi (hi)",
+  "Marathi (mr)",
   "Tamil",
   "Telugu",
   "Bengali",
@@ -24,7 +24,7 @@ export const VERDICT_LABELS: Record<VerdictKey, string> = {
 export const UI_STRINGS = {
   brandName: "Sentriq-AI",
   languageLabel: "Output language",
-  roadmapLanguagesLabel: "Roadmap languages",
+  roadmapLanguagesLabel: "Roadmap",
   footerNotice: "We never open links on your device. Never share OTPs.",
   healthWakingUp: "Waking up the server...",
   healthRetry: "Retry connection",

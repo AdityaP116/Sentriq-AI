@@ -33,8 +33,12 @@ class Settings(BaseSettings):
     virustotal_key: str = ""
     rdap_base_url: str = "https://rdap.org/domain"
     database_url: str = "sqlite:///./scamshield.db"
-    allowed_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
+    allowed_origins: list[str] = Field(
+        default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"]
+    )
     rate_limit_per_min: int = 30
+    trusted_proxy: bool = False
+    analyze_deadline_seconds: float = 20.0
     fusion_weights: dict[str, float] = Field(
         default_factory=lambda: {"rules": 0.30, "url": 0.25, "llm": 0.30, "ml": 0.15}
     )

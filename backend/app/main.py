@@ -1,14 +1,32 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes_analyze import router as analyze_router
 from app.config import settings
+from app.core.log_redactor import install_log_redaction
+from app.core.rate_limiter import (
+    default_rate_limiter,
+    get_client_ip,
+    rate_limit_exceeded_response,
+)
+
+install_log_redaction()
 
 app = FastAPI(
     title=settings.product_name,
     version="1.0.0",
     description="Detect, explain, and prevent digital scams.",
 )
+
+
+@app.middleware("http")
+async def rate_limit_middleware(request: Request, call_next):
+    if request.url.path.startswith("/api/v1/analyze") and request.method == "POST":
+        client_ip = get_client_ip(request)
+        if not default_rate_limiter.allow(client_ip):
+            return rate_limit_exceeded_response()
+    return await call_next(request)
+
 
 app.add_middleware(
     CORSMiddleware,
