@@ -1,0 +1,44 @@
+[
+  {
+    "id": "electricity_disconnection",
+    "label": "Electricity Disconnection SMS",
+    "expected_verdict": "high_risk",
+    "expected_scam_type": "utility_disconnection",
+    "text": "URGENT: Your electricity power will be disconnected tonight at 9:30 PM because your previous bill was not updated. Immediately call our electricity board officer at +91-9876543210."
+  },
+  {
+    "id": "fake_internship_fee",
+    "label": "Fake Internship Registration Fee",
+    "expected_verdict": "high_risk",
+    "expected_scam_type": "fake_job_internship",
+    "text": "Congratulations! You are selected for an internship with Rs. 25,000 stipend. Pay a refundable registration fee of Rs. 999 to hr@okicici within 24 hours to confirm your seat."
+  },
+  {
+    "id": "kyc_bank_phishing",
+    "label": "KYC Bank Phishing",
+    "expected_verdict": "high_risk",
+    "expected_scam_type": "bank_kyc_phishing",
+    "text": "Dear HDFC Bank customer, your account will be blocked within 24 hours due to expired KYC. Update immediately at hxxp://hdfc-kyc[.]xyz/login and share OTP."
+  },
+  {
+    "id": "upi_collect_scam",
+    "label": "UPI Collect-Request Scam",
+    "expected_verdict": "high_risk",
+    "expected_scam_type": "upi_payment_fraud",
+    "text": "You won Rs. 5,000 cashback reward! To receive the amount in your bank, accept the UPI request and enter PIN to receive money."
+  },
+  {
+    "id": "digital_arrest_script",
+    "label": "Digital Arrest Call Script",
+    "expected_verdict": "high_risk",
+    "expected_scam_type": "digital_arrest",
+    "text": "This is CBI Cyber Cell. Your Aadhaar is linked to a parcel held by customs. You are under digital arrest. Stay on the call, do not tell anyone, and transfer Rs. 50,000 to avoid arrest warrant."
+  },
+  {
+    "id": "genuine_bank_alert",
+    "label": "Genuine Bank Debit Alert",
+    "expected_verdict": "likely_safe",
+    "expected_scam_type": "safe",
+    "text": "Rs. 1,250.00 debited from A/C XX4321 on 06-Dec-26. Avl Bal: Rs. 18,420.50. If not you, call 1800-202-6161."
+  }
+]

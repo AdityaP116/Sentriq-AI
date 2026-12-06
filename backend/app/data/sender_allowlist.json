@@ -1,0 +1,34 @@
+[
+  {
+    "id": "bank_debit_alert",
+    "description": "Genuine bank debit/credit SMS alert",
+    "patterns": [
+      "debited from a/c",
+      "credited to a/c",
+      "avl bal",
+      "available balance"
+    ],
+    "reduction": 0.65
+  },
+  {
+    "id": "otp_do_not_share",
+    "description": "Genuine OTP message with explicit do-not-share warning",
+    "patterns": [
+      "is your otp",
+      "one time password",
+      "do not share it with anyone",
+      "do not share this otp"
+    ],
+    "reduction": 0.70
+  },
+  {
+    "id": "delivery_update",
+    "description": "Genuine parcel out-for-delivery notification",
+    "patterns": [
+      "out for delivery",
+      "arriving today",
+      "delivered to"
+    ],
+    "reduction": 0.50
+  }
+]

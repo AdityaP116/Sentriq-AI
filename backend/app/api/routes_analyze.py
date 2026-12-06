@@ -1,109 +1,102 @@
-import uuid
+import json
+from pathlib import Path
+
 from fastapi import APIRouter
 
-from app.models.schemas import (
-    AnalyzeRequest,
-    AnalyzeResponse,
-    HealthResponse,
-    QuizItem,
-    RedFlag,
-    ScoreBreakdown,
-    UrlAnalysis,
-    UrlFinding,
-    UrlParts,
-)
+from app.config import settings
+from app.core.extractor import extract_entities
+from app.core.fusion import fuse
+from app.core.input_handler import normalize_input
+from app.core.llm_reasoner import analyze_with_llm
+from app.core.response_builder import build_response
+from app.core.rules import compute_rules_score, evaluate_rules
+from app.core.span_validation import validate_llm_flags
+from app.models.schemas import AnalyzeRequest, AnalyzeResponse, HealthResponse, RedFlag
 
 router = APIRouter()
+
+_SAMPLES_PATH = Path(__file__).resolve().parent.parent / "data" / "samples.json"
 
 
 @router.get("/health", response_model=HealthResponse)
 async def health() -> HealthResponse:
     """Health check endpoint."""
+    llm_status = "up" if settings.gemini_api_key else "degraded_no_key"
     return HealthResponse(
         status="ok",
-        components={"llm": "stub", "ml": "not_loaded", "safe_browsing": "stub"},
+        components={"llm": llm_status, "ml": "not_loaded", "safe_browsing": "stub"},
     )
+
+
+@router.get("/samples")
+async def get_samples() -> list[dict]:
+    """Return curated demo samples (SRS 6.5)."""
+    if not _SAMPLES_PATH.exists():
+        return []
+    with _SAMPLES_PATH.open("r", encoding="utf-8") as f:
+        return json.load(f)
 
 
 @router.post("/analyze", response_model=AnalyzeResponse)
 async def analyze(request: AnalyzeRequest) -> AnalyzeResponse:
-    """Stub analysis endpoint returning a fixed schema-valid sample response."""
-    return AnalyzeResponse(
-        analysis_id=str(uuid.uuid4()),
-        degraded=False,
-        input_language="en",
-        risk_score=92,
-        verdict="high_risk",
-        confidence=0.88,
-        scam_type="bank_kyc_phishing",
-        summary=(
-            "This message pretends to be your bank and pressures you to update KYC "
-            "through a fake link."
-        ),
-        tactics=["urgency", "authority_impersonation", "fear"],
-        red_flags=[
-            RedFlag(
-                source="rule",
-                text="Your account will be blocked in 24 hours",
-                span=(12, 52),
-                reason="Artificial urgency and threat",
-                tactic="urgency",
-                severity="high",
-            )
-        ],
-        urls=[
-            UrlAnalysis(
-                original="http://hdfc-kyc-update.xyz/login",
-                normalized="hdfc-kyc-update.xyz",
-                parts=UrlParts(subdomain="", domain="hdfc-kyc-update", tld="xyz"),
-                findings=[
-                    UrlFinding(
-                        signal_id="domain_age_lt_30d",
-                        part="domain",
-                        value="3 days",
-                        reason="Domain registered 3 days ago",
-                        severity="high",
-                    ),
-                    UrlFinding(
-                        signal_id="brand_typosquat",
-                        part="domain",
-                        value="hdfc",
-                        reason="Imitates HDFC Bank",
-                        severity="high",
-                    ),
-                ],
-                reputation={"safe_browsing": "unknown", "virustotal": None},
-            )
-        ],
-        score_breakdown=ScoreBreakdown(
-            rules=85,
-            url=95,
-            llm=94,
-            ml=88,
-            overrides=["otp_plus_link"],
-        ),
-        recommended_actions=[
-            "Do not click the link",
-            "Do not share OTP, PIN or card details",
-            "Open your bank's official app or call the number on your card",
-            "Report this message",
-            "Block the sender",
-        ],
-        legit_version=(
-            "Banks never ask you to update KYC through a link sent by SMS or WhatsApp."
-        ),
-        tip="Check the domain, not the logo.",
-        quiz=[
-            QuizItem(
-                q="What should you do if an SMS says your bank KYC is expired?",
-                options=[
-                    "Click the link in the SMS immediately",
-                    "Open your bank's official app or visit a branch",
-                    "Share your OTP to verify",
-                ],
-                answer=1,
-                explain="Always verify through your bank's official app or website.",
-            )
-        ],
-        disclaimer="Advisory only. Verify through official channels.",
+    """Run normalize -> extract -> rules -> LLM -> fusion -> response pipeline."""
+    norm = normalize_input(request.content)
+    entities = extract_entities(norm.normalized)
+    rule_hits = evaluate_rules(norm.normalized)
+
+    rule_flags = [
+        RedFlag(
+            source="rule",
+            text=norm.original[
+                norm.map_span(h.span_start, h.span_end)[0] : norm.map_span(
+                    h.span_start, h.span_end
+                )[1]
+            ],
+            span=norm.map_span(h.span_start, h.span_end),
+            reason=h.reason,
+            tactic=h.tactic,
+            severity="high" if h.weight >= 0.8 else "medium",
+        )
+        for h in rule_hits
+    ]
+
+    has_link = len(entities.urls) > 0
+    rules_score = compute_rules_score(rule_hits, norm.normalized, has_link=has_link)
+
+    active_overrides: list[str] = []
+    if has_link and any(h.rule_id.endswith(":sensitive_data") for h in rule_hits):
+        active_overrides.append("otp_plus_link")
+
+    llm_result, degraded = await analyze_with_llm(
+        normalized_text=norm.normalized,
+        rule_hits=rule_hits,
+        url_findings=[],
+        output_language=request.output_language,
+    )
+
+    llm_flags = (
+        validate_llm_flags(llm_result.red_flags, norm)
+        if llm_result is not None
+        else []
+    )
+    llm_score = float(llm_result.risk_score) if llm_result is not None else None
+
+    fusion_result = fuse(
+        components={
+            "rules": rules_score,
+            "url": None,
+            "llm": llm_score,
+            "ml": None,
+        },
+        active_overrides=active_overrides,
+    )
+
+    return build_response(
+        fusion_result=fusion_result,
+        rule_flags=rule_flags,
+        llm_flags=llm_flags,
+        llm_result=llm_result,
+        degraded=degraded,
+        rule_tactics=[h.tactic for h in rule_hits],
+        output_language=request.output_language,
     )

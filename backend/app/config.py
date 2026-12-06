@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     )
 
     gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash"
     google_safe_browsing_key: str = ""
     virustotal_key: str = ""
     database_url: str = "sqlite:///./scamshield.db"

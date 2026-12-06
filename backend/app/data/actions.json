@@ -1,0 +1,83 @@
+{
+  "en": {
+    "default": {
+      "actions": [
+        "Verify through an official channel before acting",
+        "Do not share OTP, PIN, or passwords"
+      ],
+      "legit_version": "Official organisations never pressure you for OTPs, PINs, or urgent payments.",
+      "tip": "Pause and verify through the official app or website."
+    },
+    "bank_kyc_phishing": {
+      "actions": [
+        "Do not click the link",
+        "Do not share OTP, PIN or card details",
+        "Open your bank's official app or call the number on your card",
+        "Report this message",
+        "Block the sender"
+      ],
+      "legit_version": "Banks never ask you to update KYC through a link sent by SMS or WhatsApp.",
+      "tip": "Check the domain, not the logo."
+    },
+    "utility_disconnection": {
+      "actions": [
+        "Do not call the phone number in the message",
+        "Check your bill status in your official utility provider's app",
+        "Report this message",
+        "Block the sender"
+      ],
+      "legit_version": "Utility providers send formal bill reminders through registered portals, not personal mobile numbers threatening same-night disconnection.",
+      "tip": "Scammers use same-night disconnection threats to stop you from verifying."
+    },
+    "fake_job_internship": {
+      "actions": [
+        "Do not pay any registration, training, or security fee",
+        "Verify the job posting on the company's official careers page",
+        "Report this message",
+        "Block the sender"
+      ],
+      "legit_version": "Legitimate employers never charge candidates a registration or refundable deposit fee.",
+      "tip": "If an offer asks you to pay first, it is a scam."
+    },
+    "upi_payment_fraud": {
+      "actions": [
+        "Decline the collect request immediately",
+        "Never enter your UPI PIN to receive money",
+        "Report this message",
+        "Block the sender"
+      ],
+      "legit_version": "You only enter your UPI PIN when sending money, never when receiving it.",
+      "tip": "PIN = Pay. Never enter your PIN to receive funds."
+    },
+    "digital_arrest": {
+      "actions": [
+        "Hang up the call immediately",
+        "Do not transfer money or stay isolated on video",
+        "Verify by calling 1930 or your local police station",
+        "Report this message",
+        "Block the sender"
+      ],
+      "legit_version": "Police, CBI, and customs never conduct 'digital arrests' or demand money over video calls.",
+      "tip": "No law enforcement agency arrests people over WhatsApp or Skype."
+    },
+    "safe": {
+      "actions": [
+        "No major red flags, but stay cautious",
+        "Always verify unexpected requests through official apps"
+      ],
+      "legit_version": "Genuine transactional alerts inform you without pressuring you to click unknown links or share OTPs.",
+      "tip": "Keep your banking and delivery apps updated."
+    }
+  },
+  "hinglish": {
+    "default": {
+      "actions": [
+        "Kisi bhi link par click na karein",
+        "OTP, PIN ya password kisi ko na batayein",
+        "Official app ya website se verify karein"
+      ],
+      "legit_version": "Asli bank ya company kabhi SMS/WhatsApp par OTP, PIN ya turant paise nahi maangti.",
+      "tip": "Jaldi mein koi faisla na lein, pehle official app check karein."
+    }
+  }
+}
