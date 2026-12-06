@@ -1,6 +1,11 @@
 from dataclasses import dataclass
 
-from app.config import settings
+from app.config import (
+    VERDICT_HIGH_RISK,
+    VERDICT_SAFE,
+    VERDICT_SUSPICIOUS,
+    settings,
+)
 from app.models.schemas import ScoreBreakdown, Verdict
 
 # Data-driven hard overrides (FR-SF-3)
@@ -22,10 +27,10 @@ class FusionResult:
 def score_to_verdict(score: int) -> Verdict:
     """Map 0-100 risk score to verdict band (FR-SF-4)."""
     if score >= 70:
-        return "high_risk"
+        return VERDICT_HIGH_RISK  # type: ignore[return-value]
     if score >= 35:
-        return "suspicious"
-    return "likely_safe"
+        return VERDICT_SUSPICIOUS  # type: ignore[return-value]
+    return VERDICT_SAFE  # type: ignore[return-value]
 
 
 def compute_confidence(active_scores: list[float]) -> float:

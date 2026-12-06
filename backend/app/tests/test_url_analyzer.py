@@ -230,6 +230,38 @@ async def test_typosquat_negative_all_official_brands(official_domain: str) -> N
 
 
 @pytest.mark.asyncio
+async def test_rdap_follows_redirects_and_handles_failures(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import httpx
+    from app.core.url_analyzer import _default_rdap_age_days
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "rdap.org" in str(request.url):
+            return httpx.Response(
+                302, headers={"Location": "https://rdap.verisign.com/com/v1/domain/google.com"}
+            )
+        return httpx.Response(
+            200,
+            json={
+                "events": [
+                    {"eventAction": "registration", "eventDate": "1997-09-15T04:00:00Z"}
+                ]
+            },
+        )
+
+    orig_client = httpx.AsyncClient
+
+    def mock_client(*args, **kwargs):
+        kwargs["transport"] = httpx.MockTransport(handler)
+        return orig_client(*args, **kwargs)
+
+    monkeypatch.setattr(httpx, "AsyncClient", mock_client)
+    age = await _default_rdap_age_days("google.com")
+    assert isinstance(age, int) and age > 180
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize(
     "phish_domain",
     [
@@ -321,3 +353,87 @@ async def test_5_slow_urls_return_partial_within_cap(
         ids = {f.signal_id for f in r.analysis.findings}
         assert "url_timeout" in ids
         assert "suspicious_tld" in ids
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "spoofed_subdomain_url",
+    [
+        "https://hdfcbank.com.evil-site.xyz/login",
+        "https://login.hdfcbank.com.verify.top/auth",
+        "https://amazon.com.evil.xyz/deal",
+    ],
+)
+async def test_official_domain_in_subdomain_still_flagged(
+    spoofed_subdomain_url: str,
+) -> None:
+    res = await analyze_url(
+        spoofed_subdomain_url,
+        rdap_fn=_ok_rdap,
+        safe_browsing_fn=_ok_sb,
+        virustotal_fn=_ok_vt,
+        tls_fn=_ok_tls,
+        redirect_fn=_ok_redir,
+        resolver=_ok_resolver,
+        use_cache=False,
+    )
+    ids = {f.signal_id for f in res.analysis.findings}
+    assert "brand_in_subdomain_or_path" in ids or "brand_typosquat" in ids
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "true_amazon_url",
+    [
+        "https://amazon.com/",
+        "https://pay.amazon.com/checkout",
+    ],
+)
+async def test_shared_domain_exact_or_true_subdomain_not_flagged(
+    true_amazon_url: str,
+) -> None:
+    res = await analyze_url(
+        true_amazon_url,
+        rdap_fn=_ok_rdap,
+        safe_browsing_fn=_ok_sb,
+        virustotal_fn=_ok_vt,
+        tls_fn=_ok_tls,
+        redirect_fn=_ok_redir,
+        resolver=_ok_resolver,
+        use_cache=False,
+    )
+    ids = {f.signal_id for f in res.analysis.findings}
+    assert "brand_typosquat" not in ids
+    assert "brand_in_subdomain_or_path" not in ids
+
+
+@pytest.mark.asyncio
+async def test_rdap_follows_redirects_and_handles_failures(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import httpx
+    from app.core.url_analyzer import _default_rdap_age_days
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "rdap.org" in str(request.url):
+            return httpx.Response(
+                302, headers={"Location": "https://rdap.verisign.com/com/v1/domain/google.com"}
+            )
+        return httpx.Response(
+            200,
+            json={
+                "events": [
+                    {"eventAction": "registration", "eventDate": "1997-09-15T04:00:00Z"}
+                ]
+            },
+        )
+
+    orig_client = httpx.AsyncClient
+
+    def mock_client(*args, **kwargs):
+        kwargs["transport"] = httpx.MockTransport(handler)
+        return orig_client(*args, **kwargs)
+
+    monkeypatch.setattr(httpx, "AsyncClient", mock_client)
+    age = await _default_rdap_age_days("google.com")
+    assert isinstance(age, int) and age > 180

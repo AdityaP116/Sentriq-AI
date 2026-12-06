@@ -27,6 +27,7 @@ class ValidatedTarget:
     port: int
     pinned_ip: str
     url: str
+    pinned_ips: tuple[str, ...] = ()
 
 
 def _is_ip_safe(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
@@ -125,17 +126,26 @@ def validate_and_pin(
     if not ips:
         raise SSRFError(f"No DNS records for {hostname}")
 
+    deduped_ips: list[str] = []
     for ip_str in ips:
         ip_obj = ipaddress.ip_address(ip_str)
         if not _is_ip_safe(ip_obj):
             raise SSRFError(f"Blocked resolved IP {ip_str} for {hostname}")
+        if ip_str not in deduped_ips:
+            deduped_ips.append(ip_str)
+
+    # Prefer IPv4 first if available, keeping IPv6 as fallback
+    v4 = [ip for ip in deduped_ips if ":" not in ip]
+    v6 = [ip for ip in deduped_ips if ":" in ip]
+    ordered_ips = tuple(v4 + v6)
 
     return ValidatedTarget(
         scheme=scheme,
         hostname=hostname,
         port=port,
-        pinned_ip=ips[0],
+        pinned_ip=ordered_ips[0],
         url=url,
+        pinned_ips=ordered_ips,
     )
 
 
@@ -199,16 +209,26 @@ async def safe_head_with_redirects(
 def safe_tls_check(
     hostname: str,
     port: int,
-    pinned_ip: str,
-    timeout: float = HOP_TIMEOUT_SECONDS,
+    pinned_ip: str | tuple[str, ...],
+    timeout: float = 5.0,
 ) -> dict[str, Any]:
-    """Perform a TLS handshake directly against pinned_ip with SNI=hostname."""
+    """Perform a TLS handshake directly against validated pinned IP(s) with SNI=hostname."""
     ctx = ssl.create_default_context()
-    with socket.create_connection((pinned_ip, port), timeout=timeout) as sock:
-        with ctx.wrap_socket(sock, server_hostname=hostname) as ssock:
-            cert = ssock.getpeercert() or {}
-            return {
-                "valid": True,
-                "issuer": dict(x[0] for x in cert.get("issuer", ())),
-                "not_after": cert.get("notAfter"),
-            }
+    ips = (pinned_ip,) if isinstance(pinned_ip, str) else pinned_ip
+    last_exc: Exception | None = None
+    for ip in ips:
+        try:
+            with socket.create_connection((ip, port), timeout=timeout) as sock:
+                with ctx.wrap_socket(sock, server_hostname=hostname) as ssock:
+                    cert = ssock.getpeercert() or {}
+                    return {
+                        "valid": True,
+                        "ip": ip,
+                        "issuer": dict(x[0] for x in cert.get("issuer", ())),
+                        "not_after": cert.get("notAfter"),
+                    }
+        except OSError as exc:
+            last_exc = exc
+            continue
+    assert last_exc is not None
+    raise last_exc

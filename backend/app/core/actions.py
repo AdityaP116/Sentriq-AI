@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+from app.config import VERDICT_HIGH_RISK
 from app.models.schemas import ScamType, Verdict
 
 _ACTIONS_PATH = Path(__file__).resolve().parent.parent / "data" / "actions.json"
@@ -39,7 +40,7 @@ def get_guidance(
         if extra and extra not in actions:
             actions.append(extra)
 
-    if verdict == "high_risk":
+    if verdict == VERDICT_HIGH_RISK:
         for req in MANDATORY_HIGH_RISK_ACTIONS:
             if req not in actions:
                 actions.append(req)

@@ -1,5 +1,6 @@
 import uuid
 
+from app.config import VERDICT_SAFE
 from app.core.actions import get_guidance
 from app.core.fusion import FusionResult
 from app.models.schemas import (
@@ -56,12 +57,12 @@ def build_response(
     else:
         scam_type = (
             "unknown_suspicious"
-            if fusion_result.verdict != "likely_safe"
+            if fusion_result.verdict != VERDICT_SAFE
             else "safe"
         )
         summary = (
             "Potential scam indicators detected by rule analysis (LLM unavailable)."
-            if fusion_result.verdict != "likely_safe"
+            if fusion_result.verdict != VERDICT_SAFE
             else "No major scam indicators detected."
         )
         tactics = list(dict.fromkeys(rule_tactics))

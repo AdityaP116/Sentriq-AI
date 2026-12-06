@@ -161,3 +161,13 @@ def test_verdict_labels_consistent_with_config() -> None:
 
     for score in (0, 34, 35, 69, 70, 100):
         assert score_to_verdict(score) in VERDICT_LABELS
+
+
+def test_no_hardcoded_verdict_strings_in_core_modules() -> None:
+    from pathlib import Path
+
+    core_dir = Path(__file__).resolve().parent.parent / "core"
+    for fname in ("fusion.py", "response_builder.py", "actions.py"):
+        src = (core_dir / fname).read_text(encoding="utf-8")
+        for literal in ('"likely_safe"', '"suspicious"', '"high_risk"'):
+            assert literal not in src, f"{literal} hard-coded in {fname}"

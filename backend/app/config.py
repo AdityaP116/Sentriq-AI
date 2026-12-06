@@ -1,10 +1,18 @@
+from pathlib import Path
+
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+_ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
+
+VERDICT_SAFE = "likely_safe"
+VERDICT_SUSPICIOUS = "suspicious"
+VERDICT_HIGH_RISK = "high_risk"
+
 VERDICT_LABELS: dict[str, str] = {
-    "likely_safe": "Likely Safe",
-    "suspicious": "Suspicious",
-    "high_risk": "High Risk",
+    VERDICT_SAFE: "Likely Safe",
+    VERDICT_SUSPICIOUS: "Suspicious",
+    VERDICT_HIGH_RISK: "High Risk",
 }
 
 
@@ -12,7 +20,7 @@ class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=str(_ENV_PATH),
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -22,6 +30,7 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-2.5-flash"
     google_safe_browsing_key: str = ""
     virustotal_key: str = ""
+    rdap_base_url: str = "https://rdap.org/domain"
     database_url: str = "sqlite:///./scamshield.db"
     allowed_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
     rate_limit_per_min: int = 30

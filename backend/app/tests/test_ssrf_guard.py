@@ -97,3 +97,12 @@ async def test_response_size_cap_enforced() -> None:
             transport=transport,
             max_bytes=50,
         )
+
+
+def test_validate_and_pin_prefers_ipv4_with_ipv6_fallback() -> None:
+    target = validate_and_pin(
+        "https://dualstack.example/",
+        resolver=lambda h, p: ["2606:2800:220:1:248:1893:25c8:1946", "93.184.216.34"],
+    )
+    assert target.pinned_ip == "93.184.216.34"
+    assert target.pinned_ips == ("93.184.216.34", "2606:2800:220:1:248:1893:25c8:1946")

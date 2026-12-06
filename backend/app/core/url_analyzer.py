@@ -1,6 +1,7 @@
 import asyncio
 import ipaddress
 import json
+import logging
 import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -226,17 +227,20 @@ async def _default_rdap_age_days(registered_domain: str) -> int | None:
     """Query RDAP for domain registration age in days; return None on failure."""
     if not registered_domain or "." not in registered_domain:
         return None
+    base = settings.rdap_base_url.rstrip("/")
     try:
-        async with httpx.AsyncClient(timeout=3.0) as client:
-            resp = await client.get(f"https://rdap.org/domain/{registered_domain}")
+        async with httpx.AsyncClient(timeout=6.0, follow_redirects=True) as client:
+            resp = await client.get(f"{base}/{registered_domain}")
             if resp.status_code != 200:
+                logging.warning("RDAP lookup for %s returned HTTP %s", registered_domain, resp.status_code)
                 return None
             data = resp.json()
             for ev in data.get("events", []):
                 if ev.get("eventAction") == "registration" and ev.get("eventDate"):
                     dt = datetime.fromisoformat(ev["eventDate"].replace("Z", "+00:00"))
                     return max(0, (datetime.now(timezone.utc) - dt).days)
-    except Exception:
+    except Exception as exc:
+        logging.warning("RDAP lookup failed for %s: %s", registered_domain, exc)
         return None
     return None
 

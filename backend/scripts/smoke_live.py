@@ -1,5 +1,6 @@
 """Live smoke script for AI Scam Shield (run manually; not collected by pytest)."""
 
+import argparse
 import asyncio
 import socket
 import sys
@@ -17,7 +18,7 @@ from app.core.ssrf_guard import SSRFError, safe_tls_check, validate_and_pin
 from app.core.url_analyzer import _default_rdap_age_days, _default_safe_browsing
 
 
-async def main() -> int:
+async def main(verbose: bool = False) -> int:
     failures = 0
 
     def report(name: str, status: str, detail: str) -> None:
@@ -25,6 +26,10 @@ async def main() -> int:
         if status == "FAIL":
             failures += 1
         print(f"[{status}] {name}: {detail}")
+
+    def vlog(msg: str) -> None:
+        if verbose:
+            print(f"  [debug] {msg}")
 
     # 1. Real Gemini call
     if not settings.gemini_api_key:
@@ -65,9 +70,14 @@ async def main() -> int:
     # 4. TLS handshake via SSRF guard
     try:
         target = validate_and_pin("https://google.com")
-        tls_info = safe_tls_check(target.hostname, target.port, target.pinned_ip)
+        vlog(f"tls DNS resolved pinned_ips={target.pinned_ips}")
+        tls_info = safe_tls_check(
+            target.hostname, target.port, target.pinned_ips or target.pinned_ip
+        )
+        vlog(f"tls handshake succeeded on ip={tls_info.get('ip')}")
         report("tls_handshake", "PASS", f"valid={tls_info.get('valid')}")
     except Exception as exc:
+        vlog(f"tls failed: {type(exc).__name__}: {exc}")
         report("tls_handshake", "FAIL", str(exc))
 
     # 5. SSRF refusal before any socket connect
@@ -123,4 +133,7 @@ async def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(asyncio.run(main()))
+    parser = argparse.ArgumentParser(description="Live smoke test for AI Scam Shield")
+    parser.add_argument("--verbose", action="store_true", help="Print stage diagnostics")
+    args = parser.parse_args()
+    raise SystemExit(asyncio.run(main(verbose=args.verbose)))
