@@ -3,14 +3,32 @@ import { NextRequest, NextResponse } from "next/server";
 export function middleware(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const isDev = process.env.NODE_ENV !== "production";
-  const apiBase =
+  const isLocalRequest =
+    request.nextUrl.hostname === "localhost" ||
+    request.nextUrl.hostname === "127.0.0.1";
+
+  const configuredApiBase = (
     process.env.NEXT_PUBLIC_API_BASE ||
     process.env.NEXT_PUBLIC_API_BASE_URL ||
-    "http://localhost:8000";
+    ""
+  ).trim();
+
+  let apiConnectOrigin = "";
+  if (configuredApiBase) {
+    try {
+      apiConnectOrigin = new URL(configuredApiBase).origin;
+    } catch {
+      apiConnectOrigin = "";
+    }
+  } else if (isDev || isLocalRequest) {
+    apiConnectOrigin = "http://localhost:8000";
+  }
 
   const scriptSrc = isDev
     ? `'self' 'unsafe-inline' 'unsafe-eval'`
     : `'self' 'nonce-${nonce}' 'strict-dynamic'`;
+
+  const connectSrc = apiConnectOrigin ? `'self' ${apiConnectOrigin}` : `'self'`;
 
   const csp = [
     `default-src 'self'`,
@@ -18,7 +36,7 @@ export function middleware(request: NextRequest) {
     `style-src 'self' 'unsafe-inline'`,
     `img-src 'self' data: blob:`,
     `font-src 'self'`,
-    `connect-src 'self' ${apiBase}`,
+    `connect-src ${connectSrc}`,
     `object-src 'none'`,
     `base-uri 'self'`,
     `frame-ancestors 'none'`,

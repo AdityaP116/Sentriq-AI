@@ -1,6 +1,30 @@
+# Environment & secrets (preserve examples)
 .env
-*.db
+.env.*
+!.env.example
+!backend/.env.example
+!frontend/.env.example
+frontend/.env.local
+
+# Python artifacts
 __pycache__/
+*.py[cod]
+*.pyc
 .pytest_cache/
 .ruff_cache/
-*.pyc
+.venv/
+venv/
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# TypeScript / Next.js / Frontend build artifacts
+*.tsbuildinfo
+frontend/tsconfig.tsbuildinfo
+frontend/.next/
+frontend/node_modules/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/

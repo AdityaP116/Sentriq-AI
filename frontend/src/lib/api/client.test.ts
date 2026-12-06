@@ -134,4 +134,37 @@ describe("API client", () => {
       )
     ).rejects.toMatchObject({ code: "blocked_url" });
   });
+
+  it("throws server ApiClientError in non-local production when NEXT_PUBLIC_API_BASE is missing", async () => {
+    const origNodeEnv = process.env.NODE_ENV;
+    const origBase = process.env.NEXT_PUBLIC_API_BASE;
+    const origBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+    const origHostname = window.location.hostname;
+
+    vi.stubEnv("NODE_ENV", "production");
+    delete process.env.NEXT_PUBLIC_API_BASE;
+    delete process.env.NEXT_PUBLIC_API_BASE_URL;
+    Object.defineProperty(window, "location", {
+      value: { ...window.location, hostname: "aiscamshield.example" },
+      configurable: true,
+    });
+
+    try {
+      await expect(
+        analyzeContent({ content: "test message" }, { fetchImpl: vi.fn() })
+      ).rejects.toMatchObject({
+        code: "server",
+        message: "Backend API URL (NEXT_PUBLIC_API_BASE) is not configured.",
+      });
+    } finally {
+      vi.unstubAllEnvs();
+      if (origNodeEnv !== undefined) vi.stubEnv("NODE_ENV", origNodeEnv);
+      if (origBase !== undefined) process.env.NEXT_PUBLIC_API_BASE = origBase;
+      if (origBaseUrl !== undefined) process.env.NEXT_PUBLIC_API_BASE_URL = origBaseUrl;
+      Object.defineProperty(window, "location", {
+        value: { ...window.location, hostname: origHostname },
+        configurable: true,
+      });
+    }
+  });
 });

@@ -40,13 +40,38 @@ export interface RequestOptions {
 
 const DEFAULT_TIMEOUT_MS = 30_000;
 
-function getApiBase(override?: string): string {
+function isLocalHost(hostname: string): boolean {
   return (
+    hostname === "localhost" ||
+    hostname === "127.0.0.1" ||
+    hostname === "::1"
+  );
+}
+
+function getApiBase(override?: string): string {
+  const configured = (
     override ??
     process.env.NEXT_PUBLIC_API_BASE ??
     process.env.NEXT_PUBLIC_API_BASE_URL ??
-    "http://localhost:8000"
-  ).replace(/\/+$/, "");
+    ""
+  ).trim();
+
+  if (configured) {
+    return configured.replace(/\/+$/, "");
+  }
+
+  const isDev = process.env.NODE_ENV !== "production";
+  const isLocalBrowser =
+    typeof window !== "undefined" && isLocalHost(window.location.hostname);
+
+  if (isDev || isLocalBrowser) {
+    return "http://localhost:8000";
+  }
+
+  throw new ApiClientError(
+    "server",
+    "Backend API URL (NEXT_PUBLIC_API_BASE) is not configured."
+  );
 }
 
 async function requestJson<T>(

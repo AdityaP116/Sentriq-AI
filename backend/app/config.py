@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
@@ -25,9 +25,10 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    environment: str = "development"
     product_name: str = "Sentriq-AI"
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-3.8-flash"
+    gemini_model: str = "gemini-2.5-flash"
     gemini_fallback_models: str = ""
     google_safe_browsing_key: str = ""
     virustotal_key: str = ""
@@ -44,6 +45,31 @@ class Settings(BaseSettings):
     )
     store_raw_input: bool = False
     app_debug: bool = False
+
+    @model_validator(mode="after")
+    def validate_production_settings(self) -> "Settings":
+        cleaned_origins: list[str] = []
+        for origin in self.allowed_origins:
+            item = origin.strip().rstrip("/")
+            if not item:
+                continue
+            if item == "*":
+                raise ValueError("Wildcard CORS origin '*' is not permitted.")
+            if not (item.startswith("https://") or item.startswith("http://")):
+                raise ValueError(f"Invalid CORS origin '{origin}': must start with http:// or https://")
+            cleaned_origins.append(item)
+        self.allowed_origins = cleaned_origins
+
+        if self.environment.lower() == "production":
+            if not self.allowed_origins:
+                raise ValueError("ALLOWED_ORIGINS must contain at least one explicit origin in production.")
+            if self.app_debug:
+                raise ValueError("APP_DEBUG must be false in production.")
+
+        if self.gemini_api_key.strip() and not self.gemini_model.strip():
+            raise ValueError("GEMINI_MODEL must be set when GEMINI_API_KEY is configured.")
+
+        return self
 
 
 settings = Settings()

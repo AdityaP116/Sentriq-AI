@@ -28,8 +28,13 @@ _clock: Callable[[], float] = time.monotonic
 
 @router.get("/health", response_model=HealthResponse)
 async def health() -> HealthResponse:
-    """Health check endpoint."""
-    llm_status = "up" if settings.gemini_api_key else "degraded_no_key"
+    """Health check endpoint (readiness & configuration status without live external probes)."""
+    if not settings.gemini_api_key.strip():
+        llm_status = "degraded_no_key"
+    elif get_last_degraded_reason():
+        llm_status = "degraded"
+    else:
+        llm_status = "configured"
     return HealthResponse(
         status="ok",
         components={"llm": llm_status, "ml": "not_loaded", "safe_browsing": "stub"},

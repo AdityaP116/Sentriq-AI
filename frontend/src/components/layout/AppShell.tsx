@@ -149,6 +149,12 @@ export function AppShell({ language, onLanguageChange, children }: AppShellProps
             <Link href="/safety-center" className="hover:text-white hover:underline">
               {UI_STRINGS.nav.safetyCenter}
             </Link>
+            <Link href="/privacy" className="hover:text-white hover:underline">
+              Privacy Policy
+            </Link>
+            <Link href="/contact" className="hover:text-white hover:underline">
+              Contact
+            </Link>
           </div>
         </div>
       </footer>

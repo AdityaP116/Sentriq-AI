@@ -104,3 +104,72 @@ def test_cors_preflight_allows_localhost_and_127(origin: str) -> None:
     )
     assert resp.status_code == 200
     assert resp.headers.get("access-control-allow-origin") == origin
+
+
+def test_app_cors_disables_credentials_and_allows_post() -> None:
+    client = TestClient(app)
+    resp = client.options(
+        "/api/v1/analyze",
+        headers={
+            "Origin": "http://localhost:3000",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "Content-Type",
+        },
+    )
+    assert resp.status_code == 200
+    assert resp.headers.get("access-control-allow-origin") == "http://localhost:3000"
+    assert resp.headers.get("access-control-allow-credentials") is None
+
+
+def test_settings_production_validation() -> None:
+    from pydantic import ValidationError
+    from app.config import Settings
+
+    # Normal production config
+    prod = Settings(
+        _env_file=None,
+        environment="production",
+        allowed_origins=["https://aiscamshield.example/"],
+        gemini_api_key="test-key",
+        gemini_model="gemini-2.5-flash",
+    )
+    assert prod.allowed_origins == ["https://aiscamshield.example"]
+
+    # Rejects wildcard origin
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, allowed_origins=["*"])
+
+    # Rejects empty allowed_origins in production
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, environment="production", allowed_origins=[])
+
+    # Rejects app_debug=True in production
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            environment="production",
+            allowed_origins=["https://aiscamshield.example"],
+            app_debug=True,
+        )
+
+    # Rejects empty gemini_model when gemini_api_key is set
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, gemini_api_key="test-key", gemini_model="")
+
+
+def test_health_reports_configured_and_degraded_no_key(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    client = TestClient(app)
+
+    monkeypatch.setattr("app.config.settings.gemini_api_key", "")
+    r1 = client.get("/api/v1/health")
+    assert r1.status_code == 200
+    assert r1.json()["components"]["llm"] == "degraded_no_key"
+    assert r1.json()["components"]["safe_browsing"] == "stub"
+
+    monkeypatch.setattr("app.config.settings.gemini_api_key", "dummy-key")
+    monkeypatch.setattr("app.api.routes_analyze.get_last_degraded_reason", lambda: None)
+    r2 = client.get("/api/v1/health")
+    assert r2.status_code == 200
+    assert r2.json()["components"]["llm"] == "configured"
