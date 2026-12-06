@@ -153,3 +153,11 @@ def test_analyze_genuine_hdfc_link_not_high_risk(
     parsed = AnalyzeResponse(**resp.json())
     assert parsed.verdict == "likely_safe"
     assert parsed.score_breakdown.rules is None
+
+
+def test_verdict_labels_consistent_with_config() -> None:
+    from app.config import VERDICT_LABELS
+    from app.core.fusion import score_to_verdict
+
+    for score in (0, 34, 35, 69, 70, 100):
+        assert score_to_verdict(score) in VERDICT_LABELS

@@ -1,11 +1,26 @@
+import asyncio
+import json
+from pathlib import Path
+
 import pytest
 
 from app.core.url_analyzer import (
+    _EXTRACTOR,
     _default_safe_browsing,
     _default_virustotal,
     analyze_url,
     clear_url_cache,
     normalize_url,
+)
+
+_BRANDS_PATH = Path(__file__).resolve().parent.parent / "data" / "brands.json"
+_ALL_OFFICIAL_DOMAINS = sorted(
+    {
+        d
+        for b in json.loads(_BRANDS_PATH.read_text(encoding="utf-8"))
+        for d in b.get("official_domains", [])
+    }
+    | {"hdfclife.com", "sbicard.com", "icicidirect.com", "airtel.in"}
 )
 
 
@@ -194,3 +209,115 @@ async def test_cache_hit_avoids_second_network_call_and_partial_failure_safe() -
 async def test_missing_safe_browsing_and_virustotal_keys_skipped_cleanly() -> None:
     assert await _default_safe_browsing("https://example.com", "") == "unknown"
     assert await _default_virustotal("https://example.com", "") is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("official_domain", _ALL_OFFICIAL_DOMAINS)
+async def test_typosquat_negative_all_official_brands(official_domain: str) -> None:
+    res = await analyze_url(
+        f"https://{official_domain}/",
+        rdap_fn=_ok_rdap,
+        safe_browsing_fn=_ok_sb,
+        virustotal_fn=_ok_vt,
+        tls_fn=_ok_tls,
+        redirect_fn=_ok_redir,
+        resolver=_ok_resolver,
+        use_cache=False,
+    )
+    ids = {f.signal_id for f in res.analysis.findings}
+    assert "brand_typosquat" not in ids
+    assert "brand_in_subdomain_or_path" not in ids
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "phish_domain",
+    [
+        "hdfc-bank-login.xyz",
+        "hdfcbank.co",
+        "hdfcbnak.com",
+        "paytm-kyc.top",
+        "sbi-yono-update.click",
+    ],
+)
+async def test_typosquat_positive_named_examples(phish_domain: str) -> None:
+    res = await analyze_url(
+        f"https://{phish_domain}/",
+        rdap_fn=_ok_rdap,
+        safe_browsing_fn=_ok_sb,
+        virustotal_fn=_ok_vt,
+        tls_fn=_ok_tls,
+        redirect_fn=_ok_redir,
+        resolver=_ok_resolver,
+        use_cache=False,
+    )
+    ids = {f.signal_id for f in res.analysis.findings}
+    assert "brand_typosquat" in ids or "brand_in_subdomain_or_path" in ids
+
+
+def test_tldextract_uses_bundled_suffix_list_no_network() -> None:
+    assert _EXTRACTOR.suffix_list_urls == ()
+    ext = _EXTRACTOR("https://sub.hdfcbank.co.in/login")
+    assert ext.domain == "hdfcbank"
+    assert ext.suffix == "co.in"
+
+
+@pytest.mark.asyncio
+async def test_resolver_bypass_blocked_outside_ssrf_guard(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import socket
+
+    def fail_if_user_host(host, *args, **kwargs):
+        if "user-target.example" in str(host):
+            raise AssertionError(f"Bypassed ssrf_guard for {host}")
+        return []
+
+    monkeypatch.setattr(socket, "getaddrinfo", fail_if_user_host)
+    monkeypatch.setattr(socket, "gethostbyname", fail_if_user_host)
+    monkeypatch.setattr(socket, "create_connection", fail_if_user_host)
+
+    res = await analyze_url(
+        "https://user-target.example/login",
+        rdap_fn=_ok_rdap,
+        safe_browsing_fn=_ok_sb,
+        virustotal_fn=_ok_vt,
+        tls_fn=_ok_tls,
+        redirect_fn=_ok_redir,
+        resolver=_ok_resolver,
+        use_cache=False,
+    )
+    assert res.analysis.normalized == "https://user-target.example/login"
+
+
+@pytest.mark.asyncio
+async def test_5_slow_urls_return_partial_within_cap(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("app.core.url_analyzer._PER_URL_TIMEOUT_SECONDS", 0.02)
+
+    async def slow_rdap(domain: str) -> int | None:
+        await asyncio.sleep(0.5)
+        return 10
+
+    urls = [f"https://slow-{i}.xyz/" for i in range(5)]
+    results = await asyncio.gather(
+        *(
+            analyze_url(
+                u,
+                rdap_fn=slow_rdap,
+                safe_browsing_fn=_ok_sb,
+                virustotal_fn=_ok_vt,
+                tls_fn=_ok_tls,
+                redirect_fn=_ok_redir,
+                resolver=_ok_resolver,
+                use_cache=False,
+            )
+            for u in urls
+        )
+    )
+    assert len(results) == 5
+    for r in results:
+        ids = {f.signal_id for f in r.analysis.findings}
+        assert "url_timeout" in ids
+        assert "suspicious_tld" in ids

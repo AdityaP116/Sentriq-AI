@@ -1,6 +1,12 @@
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+VERDICT_LABELS: dict[str, str] = {
+    "likely_safe": "Likely Safe",
+    "suspicious": "Suspicious",
+    "high_risk": "High Risk",
+}
+
 
 class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
@@ -11,6 +17,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    product_name: str = "AI Scam Shield"
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash"
     google_safe_browsing_key: str = ""

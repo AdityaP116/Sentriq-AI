@@ -5,7 +5,7 @@ from app.api.routes_analyze import router as analyze_router
 from app.config import settings
 
 app = FastAPI(
-    title="AI Scam Shield",
+    title=settings.product_name,
     version="1.0.0",
     description="Detect, explain, and prevent digital scams.",
 )

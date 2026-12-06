@@ -161,13 +161,21 @@ def _check_static_heuristics(
         )
 
     # Typosquatting & brand-in-subdomain/path
+    all_official_domains = {
+        d.lower()
+        for b in brands
+        for d in b.get("official_domains", [])
+    }
+    if registered_domain.lower() in all_official_domains or host in all_official_domains:
+        return findings, has_brand_sim
+
     domain_tokens = [t for t in re.split(r"[-.]", parts.domain) if t]
     domain_tokens.append(parts.domain)
     sub_and_path = f"{parts.subdomain} {parsed.path}".lower()
 
     for brand in brands:
         official = {d.lower() for d in brand.get("official_domains", [])}
-        if registered_domain.lower() in official:
+        if registered_domain.lower() in official or host in official:
             continue
 
         brand_name = brand.get("brand", "")
