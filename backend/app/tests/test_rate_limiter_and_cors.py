@@ -125,7 +125,7 @@ def test_settings_production_validation() -> None:
     from pydantic import ValidationError
     from app.config import Settings
 
-    # Normal production config
+    # Normal production config (supports both list and comma-separated string)
     prod = Settings(
         _env_file=None,
         environment="production",
@@ -134,6 +134,16 @@ def test_settings_production_validation() -> None:
         gemini_model="gemini-2.5-flash",
     )
     assert prod.allowed_origins == ["https://aiscamshield.example"]
+
+    prod_csv = Settings(
+        _env_file=None,
+        environment="production",
+        allowed_origins="https://sentriqai.netlify.app/, http://localhost:3000",
+    )
+    assert prod_csv.allowed_origins == [
+        "https://sentriqai.netlify.app",
+        "http://localhost:3000",
+    ]
 
     # Rejects wildcard origin
     with pytest.raises(ValidationError):
