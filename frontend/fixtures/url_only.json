@@ -1,0 +1,80 @@
+{
+  "_status": 200,
+  "body": {
+    "analysis_id": "ce5ab2e0-0eb2-4ed3-a37e-fcc50fad3b57",
+    "degraded": true,
+    "degraded_reason": null,
+    "input_language": "en",
+    "risk_score": 100,
+    "verdict": "high_risk",
+    "confidence": 0.6,
+    "scam_type": "unknown_suspicious",
+    "summary": "Potential scam indicators detected by rule analysis (LLM unavailable).",
+    "tactics": [],
+    "red_flags": [],
+    "urls": [
+      {
+        "original": "hdfc-kyc.xyz",
+        "normalized": "https://hdfc-kyc.xyz",
+        "parts": {
+          "subdomain": "",
+          "domain": "hdfc-kyc",
+          "tld": "xyz"
+        },
+        "findings": [
+          {
+            "signal_id": "suspicious_tld",
+            "part": "tld",
+            "value": "xyz",
+            "reason": "TLD .xyz is frequently abused in phishing",
+            "severity": "medium"
+          },
+          {
+            "signal_id": "brand_typosquat",
+            "part": "domain",
+            "value": "hdfc-kyc",
+            "reason": "Domain closely resembles HDFC Bank",
+            "severity": "high"
+          },
+          {
+            "signal_id": "brand_typosquat",
+            "part": "domain",
+            "value": "hdfc-kyc",
+            "reason": "Domain closely resembles IDFC First Bank",
+            "severity": "high"
+          },
+          {
+            "signal_id": "ssrf_blocked",
+            "part": "domain",
+            "value": "hdfc-kyc",
+            "reason": "DNS resolution failed for hdfc-kyc.xyz: [Errno 11001] getaddrinfo failed",
+            "severity": "high"
+          }
+        ],
+        "reputation": {
+          "safe_browsing": "unknown",
+          "virustotal": null
+        }
+      }
+    ],
+    "score_breakdown": {
+      "rules": null,
+      "url": 100.0,
+      "llm": null,
+      "ml": null,
+      "overrides": []
+    },
+    "recommended_actions": [
+      "Verify through an official channel before acting",
+      "Do not share OTP, PIN, or passwords",
+      "Do not click any links or reply to the sender",
+      "Verify through the official app or number printed on your card or website",
+      "Report this message",
+      "Block the sender"
+    ],
+    "legit_version": "Official organisations never pressure you for OTPs, PINs, or urgent payments.",
+    "tip": "Pause and verify through the official app or website.",
+    "quiz": [],
+    "disclaimer": "Advisory only. Verify through official channels."
+  }
+}

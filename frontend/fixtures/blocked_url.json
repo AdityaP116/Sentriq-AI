@@ -1,0 +1,73 @@
+{
+  "_status": 200,
+  "body": {
+    "analysis_id": "200a479d-bc60-402c-b01b-3618777f4f0e",
+    "degraded": true,
+    "degraded_reason": null,
+    "input_language": "en",
+    "risk_score": 100,
+    "verdict": "high_risk",
+    "confidence": 0.6,
+    "scam_type": "unknown_suspicious",
+    "summary": "Potential scam indicators detected by rule analysis (LLM unavailable).",
+    "tactics": [],
+    "red_flags": [],
+    "urls": [
+      {
+        "original": "http://127.0.0.1/admin",
+        "normalized": "http://127.0.0.1/admin",
+        "parts": {
+          "subdomain": "",
+          "domain": "127.0.0.1",
+          "tld": ""
+        },
+        "findings": [
+          {
+            "signal_id": "ip_address_host",
+            "part": "domain",
+            "value": "127.0.0.1",
+            "reason": "URL uses a raw IP address instead of a domain name",
+            "severity": "high"
+          },
+          {
+            "signal_id": "excess_hyphens_or_digits",
+            "part": "domain",
+            "value": "127.0.0.1",
+            "reason": "Domain contains excessive hyphens or digits",
+            "severity": "medium"
+          },
+          {
+            "signal_id": "ssrf_blocked",
+            "part": "domain",
+            "value": "127.0.0.1",
+            "reason": "Blocked IP address: 127.0.0.1",
+            "severity": "high"
+          }
+        ],
+        "reputation": {
+          "safe_browsing": "unknown",
+          "virustotal": null
+        }
+      }
+    ],
+    "score_breakdown": {
+      "rules": null,
+      "url": 100.0,
+      "llm": null,
+      "ml": null,
+      "overrides": []
+    },
+    "recommended_actions": [
+      "Verify through an official channel before acting",
+      "Do not share OTP, PIN, or passwords",
+      "Do not click any links or reply to the sender",
+      "Verify through the official app or number printed on your card or website",
+      "Report this message",
+      "Block the sender"
+    ],
+    "legit_version": "Official organisations never pressure you for OTPs, PINs, or urgent payments.",
+    "tip": "Pause and verify through the official app or website.",
+    "quiz": [],
+    "disclaimer": "Advisory only. Verify through official channels."
+  }
+}

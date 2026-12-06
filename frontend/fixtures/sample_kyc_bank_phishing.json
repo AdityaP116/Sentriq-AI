@@ -1,0 +1,131 @@
+{
+  "_status": 200,
+  "body": {
+    "analysis_id": "8f6eb10f-9fab-43d5-a9fb-29b159550225",
+    "degraded": true,
+    "degraded_reason": null,
+    "input_language": "en",
+    "risk_score": 97,
+    "verdict": "high_risk",
+    "confidence": 0.99,
+    "scam_type": "unknown_suspicious",
+    "summary": "Potential scam indicators detected by rule analysis (LLM unavailable).",
+    "tactics": [
+      "fear",
+      "urgency",
+      "trust_exploitation"
+    ],
+    "red_flags": [
+      {
+        "source": "rule",
+        "text": "account will be blocked",
+        "span": [
+          30,
+          53
+        ],
+        "reason": "Uses threats of loss, disconnection, or legal action to induce fear",
+        "tactic": "fear",
+        "severity": "high"
+      },
+      {
+        "source": "rule",
+        "text": "share OTP",
+        "span": [
+          144,
+          153
+        ],
+        "reason": "Requests sensitive credentials or personal identity details",
+        "tactic": "trust_exploitation",
+        "severity": "high"
+      },
+      {
+        "source": "rule",
+        "text": "within 24 hours",
+        "span": [
+          54,
+          69
+        ],
+        "reason": "Creates artificial urgency to rush your decision",
+        "tactic": "urgency",
+        "severity": "medium"
+      },
+      {
+        "source": "rule",
+        "text": "immediately",
+        "span": [
+          97,
+          108
+        ],
+        "reason": "Creates artificial urgency to rush your decision",
+        "tactic": "urgency",
+        "severity": "medium"
+      }
+    ],
+    "urls": [
+      {
+        "original": "hxxp://hdfc-kyc[.]xyz/login",
+        "normalized": "http://hdfc-kyc.xyz/login",
+        "parts": {
+          "subdomain": "",
+          "domain": "hdfc-kyc",
+          "tld": "xyz"
+        },
+        "findings": [
+          {
+            "signal_id": "suspicious_tld",
+            "part": "tld",
+            "value": "xyz",
+            "reason": "TLD .xyz is frequently abused in phishing",
+            "severity": "medium"
+          },
+          {
+            "signal_id": "brand_typosquat",
+            "part": "domain",
+            "value": "hdfc-kyc",
+            "reason": "Domain closely resembles HDFC Bank",
+            "severity": "high"
+          },
+          {
+            "signal_id": "brand_typosquat",
+            "part": "domain",
+            "value": "hdfc-kyc",
+            "reason": "Domain closely resembles IDFC First Bank",
+            "severity": "high"
+          },
+          {
+            "signal_id": "ssrf_blocked",
+            "part": "domain",
+            "value": "hdfc-kyc",
+            "reason": "DNS resolution failed for hdfc-kyc.xyz: [Errno 11001] getaddrinfo failed",
+            "severity": "high"
+          }
+        ],
+        "reputation": {
+          "safe_browsing": "unknown",
+          "virustotal": null
+        }
+      }
+    ],
+    "score_breakdown": {
+      "rules": 94.63,
+      "url": 100.0,
+      "llm": null,
+      "ml": null,
+      "overrides": [
+        "otp_plus_link"
+      ]
+    },
+    "recommended_actions": [
+      "Verify through an official channel before acting",
+      "Do not share OTP, PIN, or passwords",
+      "Do not click any links or reply to the sender",
+      "Verify through the official app or number printed on your card or website",
+      "Report this message",
+      "Block the sender"
+    ],
+    "legit_version": "Official organisations never pressure you for OTPs, PINs, or urgent payments.",
+    "tip": "Pause and verify through the official app or website.",
+    "quiz": [],
+    "disclaimer": "Advisory only. Verify through official channels."
+  }
+}

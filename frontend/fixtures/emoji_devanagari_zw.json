@@ -1,0 +1,46 @@
+{
+  "_status": 200,
+  "body": {
+    "analysis_id": "283f69f5-d1d4-4ff3-960b-d47e427a61fd",
+    "degraded": true,
+    "degraded_reason": null,
+    "input_language": "en",
+    "risk_score": 56,
+    "verdict": "suspicious",
+    "confidence": 0.6,
+    "scam_type": "unknown_suspicious",
+    "summary": "Potential scam indicators detected by rule analysis (LLM unavailable).",
+    "tactics": [
+      "trust_exploitation"
+    ],
+    "red_flags": [
+      {
+        "source": "rule",
+        "text": "share OTP",
+        "span": [
+          48,
+          57
+        ],
+        "reason": "Requests sensitive credentials or personal identity details",
+        "tactic": "trust_exploitation",
+        "severity": "high"
+      }
+    ],
+    "urls": [],
+    "score_breakdown": {
+      "rules": 55.51,
+      "url": null,
+      "llm": null,
+      "ml": null,
+      "overrides": []
+    },
+    "recommended_actions": [
+      "Verify through an official channel before acting",
+      "Do not share OTP, PIN, or passwords"
+    ],
+    "legit_version": "Official organisations never pressure you for OTPs, PINs, or urgent payments.",
+    "tip": "Pause and verify through the official app or website.",
+    "quiz": [],
+    "disclaimer": "Advisory only. Verify through official channels."
+  }
+}

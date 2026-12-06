@@ -6,19 +6,27 @@ import { SampleList, type DemoSample } from "@/components/home/SampleList";
 import { WhySection } from "@/components/home/WhySection";
 import { AppShell } from "@/components/layout/AppShell";
 import { HealthGate } from "@/components/layout/HealthGate";
+import { ResultView } from "@/components/result/ResultView";
 import { Banner } from "@/components/ui/Banner";
+import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { Skeleton } from "@/components/ui/Skeleton";
 import {
   ApiClientError,
   analyzeContent,
   type AnalyzeResponse,
 } from "@/lib/api/client";
-import { UI_STRINGS, VERDICT_LABELS, type SupportedLanguage, type VerdictKey } from "@/lib/i18n";
+import { UI_STRINGS, type SupportedLanguage } from "@/lib/i18n";
 
 export default function HomePage() {
   const [language, setLanguage] = useState<SupportedLanguage>("en");
   const [activeTab, setActiveTab] = useState<InputTab>("text");
   const [content, setContent] = useState("");
+  const [submittedText, setSubmittedText] = useState("");
+  const [lastRequest, setLastRequest] = useState<{
+    tab: InputTab;
+    text: string;
+  } | null>(null);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [result, setResult] = useState<AnalyzeResponse | null>(null);
@@ -33,6 +41,8 @@ export default function HomePage() {
     setLoading(true);
     setErrorMsg(null);
     setResult(null);
+    setSubmittedText(text);
+    setLastRequest({ tab, text });
 
     try {
       const res = await analyzeContent(
@@ -92,17 +102,22 @@ export default function HomePage() {
               onCancel={handleCancel}
             />
 
-            {errorMsg ? <Banner variant="danger">{errorMsg}</Banner> : null}
-
-            {result ? (
-              <Card aria-live="polite">
-                <p className="text-xs font-medium text-fg-muted">
-                  {UI_STRINGS.home.tempResultHeading}
-                </p>
-                <p className="mt-1 text-lg font-bold text-fg">
-                  {VERDICT_LABELS[result.verdict as VerdictKey]} ({result.risk_score}/100)
-                </p>
-              </Card>
+            {errorMsg ? (
+              <Banner
+                variant="danger"
+                action={
+                  lastRequest ? (
+                    <Button
+                      variant="secondary"
+                      onClick={() => void runAnalysis(lastRequest.tab, lastRequest.text)}
+                    >
+                      {UI_STRINGS.result.retryButton}
+                    </Button>
+                  ) : null
+                }
+              >
+                {errorMsg}
+              </Banner>
             ) : null}
           </div>
 
@@ -113,6 +128,20 @@ export default function HomePage() {
             />
           </div>
         </div>
+
+        {loading ? (
+          <Card aria-label="Loading analysis">
+            <div className="space-y-3">
+              <Skeleton className="h-6 w-40" />
+              <Skeleton className="h-3 w-full" />
+              <Skeleton className="h-20 w-full" />
+            </div>
+          </Card>
+        ) : null}
+
+        {result ? (
+          <ResultView originalText={submittedText} result={result} />
+        ) : null}
 
         <WhySection />
       </div>

@@ -1,0 +1,32 @@
+{
+  "_status": 200,
+  "body": {
+    "analysis_id": "021cbaf8-5194-4382-976d-b61a9a402ae4",
+    "degraded": true,
+    "degraded_reason": null,
+    "input_language": "en",
+    "risk_score": 0,
+    "verdict": "likely_safe",
+    "confidence": 0.6,
+    "scam_type": "safe",
+    "summary": "No major scam indicators detected.",
+    "tactics": [],
+    "red_flags": [],
+    "urls": [],
+    "score_breakdown": {
+      "rules": 0.0,
+      "url": null,
+      "llm": null,
+      "ml": null,
+      "overrides": []
+    },
+    "recommended_actions": [
+      "No major red flags, but stay cautious",
+      "Always verify unexpected requests through official apps"
+    ],
+    "legit_version": "Genuine transactional alerts inform you without pressuring you to click unknown links or share OTPs.",
+    "tip": "Keep your banking and delivery apps updated.",
+    "quiz": [],
+    "disclaimer": "Advisory only. Verify through official channels."
+  }
+}

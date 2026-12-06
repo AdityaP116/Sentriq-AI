@@ -1,0 +1,141 @@
+{
+  "_status": 200,
+  "body": {
+    "analysis_id": "c3f29202-92be-4315-9455-8cd57f393960",
+    "degraded": true,
+    "degraded_reason": null,
+    "input_language": "en",
+    "risk_score": 100,
+    "verdict": "high_risk",
+    "confidence": 0.6,
+    "scam_type": "unknown_suspicious",
+    "summary": "Potential scam indicators detected by rule analysis (LLM unavailable).",
+    "tactics": [
+      "authority_impersonation",
+      "trust_exploitation",
+      "fear",
+      "isolation"
+    ],
+    "red_flags": [
+      {
+        "source": "rule",
+        "text": "CBI",
+        "span": [
+          8,
+          11
+        ],
+        "reason": "Impersonates an official authority or institution",
+        "tactic": "authority_impersonation",
+        "severity": "high"
+      },
+      {
+        "source": "rule",
+        "text": "Cyber Cell",
+        "span": [
+          12,
+          22
+        ],
+        "reason": "Impersonates an official authority or institution",
+        "tactic": "authority_impersonation",
+        "severity": "high"
+      },
+      {
+        "source": "rule",
+        "text": "Aadhaar",
+        "span": [
+          29,
+          36
+        ],
+        "reason": "Requests sensitive credentials or personal identity details",
+        "tactic": "trust_exploitation",
+        "severity": "high"
+      },
+      {
+        "source": "rule",
+        "text": "parcel held",
+        "span": [
+          52,
+          63
+        ],
+        "reason": "Uses threats of loss, disconnection, or legal action to induce fear",
+        "tactic": "fear",
+        "severity": "high"
+      },
+      {
+        "source": "rule",
+        "text": "customs",
+        "span": [
+          67,
+          74
+        ],
+        "reason": "Impersonates an official authority or institution",
+        "tactic": "authority_impersonation",
+        "severity": "high"
+      },
+      {
+        "source": "rule",
+        "text": "digital arrest",
+        "span": [
+          90,
+          104
+        ],
+        "reason": "Uses threats of loss, disconnection, or legal action to induce fear",
+        "tactic": "fear",
+        "severity": "high"
+      },
+      {
+        "source": "rule",
+        "text": "Stay on the call",
+        "span": [
+          106,
+          122
+        ],
+        "reason": "Pressures you to stay silent or isolated from others",
+        "tactic": "isolation",
+        "severity": "high"
+      },
+      {
+        "source": "rule",
+        "text": "do not tell anyone",
+        "span": [
+          124,
+          142
+        ],
+        "reason": "Pressures you to stay silent or isolated from others",
+        "tactic": "isolation",
+        "severity": "high"
+      },
+      {
+        "source": "rule",
+        "text": "arrest warrant",
+        "span": [
+          177,
+          191
+        ],
+        "reason": "Uses threats of loss, disconnection, or legal action to induce fear",
+        "tactic": "fear",
+        "severity": "high"
+      }
+    ],
+    "urls": [],
+    "score_breakdown": {
+      "rules": 99.89,
+      "url": null,
+      "llm": null,
+      "ml": null,
+      "overrides": []
+    },
+    "recommended_actions": [
+      "Verify through an official channel before acting",
+      "Do not share OTP, PIN, or passwords",
+      "Do not click any links or reply to the sender",
+      "Verify through the official app or number printed on your card or website",
+      "Report this message",
+      "Block the sender"
+    ],
+    "legit_version": "Official organisations never pressure you for OTPs, PINs, or urgent payments.",
+    "tip": "Pause and verify through the official app or website.",
+    "quiz": [],
+    "disclaimer": "Advisory only. Verify through official channels."
+  }
+}
